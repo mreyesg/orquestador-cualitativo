@@ -17,10 +17,10 @@ export const semiStructuredInterview: Cartridge = {
   manifest: {
     id: 'semi_structured_interview',
     name: 'Entrevista semiestructurada',
-    version: '0.2.0',
+    version: '0.3.0',
     family: 'collection',
     purpose: 'Apoyar a la persona investigadora en el diseño, la conducción y el análisis de entrevistas semiestructuradas que ella misma conduce.',
-    methodologyRefs: ['kallio2016', 'castillo2016', 'gale2013'],
+    methodologyRefs: ['kallio2016', 'castillo2016', 'gale2013', 'tong2007', 'obrien2014'],
     inputRequirements: INPUTS,
     entryPoints: [
       { id: 'from_scratch', minimalFields: ['problem', 'purpose', 'population'], needsResearchQuestions: true, landing: 'diseno/pertinencia' },
@@ -34,7 +34,7 @@ export const semiStructuredInterview: Cartridge = {
       fields: ['summary', 'problem', 'purpose', 'perspective', 'design', 'unit_of_analysis', 'population', 'sample', 'recruitment', 'sources_and_techniques', 'ethics_protocol', 'authorization_status', 'institutional_policy', 'context_and_modality', 'available_duration', 'sensitive_topics', 'expected_evidence'],
     },
     writes: {
-      entities: ['instruments', 'participants', 'consent_records', 'sessions', 'media_files', 'transcripts', 'codes', 'categories', 'memos', 'framework_matrix', 'interpretations', 'ai_suggestions', 'reports'],
+      entities: ['instruments', 'pilot_records', 'participants', 'consent_records', 'sessions', 'media_files', 'transcripts', 'codes', 'categories', 'memos', 'framework_matrix', 'interpretations', 'ai_suggestions', 'reports'],
       fields: ['population', 'context_and_modality', 'available_duration', 'sensitive_topics', 'expected_evidence'],
     },
     capabilities: [
@@ -44,12 +44,18 @@ export const semiStructuredInterview: Cartridge = {
       { id: 'guide.import', description: 'Importa un borrador (texto, .md, .txt, .docx) y extrae contexto marcado como pendiente.', requiresHumanApproval: true },
       { id: 'guide.review', description: 'Propone cambios con detectores deterministas; cada cambio se acepta, edita o rechaza.', requiresHumanApproval: true },
       { id: 'guide.alignment_matrix', description: 'Matriz pregunta–investigación–evidencia; señala preguntas de investigación sin cobertura.', requiresHumanApproval: false },
+      { id: 'protocol.setting', description: 'Registra protocolo, setting y artefactos de elicitación, sin interpretar conductas; cada guardado es una versión.', requiresHumanApproval: true },
+      { id: 'protocol.templates', description: 'Plantillas editables de consentimiento y manejo de datos, siempre marcadas como borrador para revisión institucional.', requiresHumanApproval: true },
+      { id: 'pilot.record', description: 'Registra observaciones del pilotaje de la guía.', requiresHumanApproval: true },
+      { id: 'pilot.revise', description: 'Crea una versión nueva de la guía a partir del pilotaje, con diff consultable.', requiresHumanApproval: true },
     ],
     validationRules: [
       { id: 'guide.items_linked', description: 'Cada pregunta de entrevista debería vincularse con una pregunta u objetivo de investigación.' },
     ],
     humanApprovalPoints: [
       { id: 'guide.change', description: 'Aceptar, editar o rechazar cada cambio propuesto a la guía.' },
+      { id: 'pilot.revision', description: 'Decidir qué cambios del pilotaje pasan a una versión nueva de la guía.' },
+      { id: 'institutional.review', description: 'Las plantillas de consentimiento y manejo de datos requieren revisión institucional.' },
       { id: 'ai.suggestion', description: 'Aceptar, modificar o rechazar cada sugerencia de IA.' },
       { id: 'participant.question', description: 'Toda pregunta a participantes la formula la persona investigadora.' },
     ],
@@ -76,6 +82,10 @@ export const semiStructuredInterview: Cartridge = {
     'guide.import': (_ctx, input) => parseDraft(String(input ?? '')),
     'guide.review': () => ({ handledBy: 'POST /api/projects/:id/guide/versions/:versionId/review' }),
     'guide.alignment_matrix': () => ({ handledBy: 'GET /api/projects/:id/guide/versions/:versionId/matrix' }),
+    'protocol.setting': () => ({ handledBy: 'POST /api/projects/:id/protocol' }),
+    'protocol.templates': () => ({ handledBy: 'POST /api/projects/:id/templates/:kind' }),
+    'pilot.record': () => ({ handledBy: 'POST /api/projects/:id/pilots' }),
+    'pilot.revise': () => ({ handledBy: 'POST /api/projects/:id/pilots/:pilotId/revision' }),
     'context.missing_inputs': (ctx) =>
       INPUTS.filter(({ field }) => {
         const { status } = ctx.readField(field);

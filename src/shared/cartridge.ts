@@ -13,7 +13,7 @@ const Id = z.string().regex(/^[a-z][a-z0-9_.]*$/, 'usa minúsculas, dígitos, «
 export const DossierEntity = z.enum([
   'project', 'dossier_fields', 'research_questions', 'objectives', 'instruments', 'participants',
   'consent_records', 'sessions', 'media_files', 'transcripts', 'codes', 'categories', 'memos',
-  'framework_matrix', 'interpretations', 'ai_suggestions', 'reports',
+  'framework_matrix', 'interpretations', 'ai_suggestions', 'reports', 'pilot_records',
 ]);
 
 export const CartridgeFamily = z.enum(['design', 'collection', 'analysis', 'quality']);

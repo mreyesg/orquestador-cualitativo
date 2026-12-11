@@ -5,6 +5,7 @@ import { detectRisks } from '../../../shared/guide.ts';
 import { api } from '../../api.ts';
 import { href } from '../../router.ts';
 import { RiskBadges } from '../../components/RiskBadges.tsx';
+import { VersionDiff } from '../../components/VersionDiff.tsx';
 import { fmtDate, useGuide } from './useGuide.ts';
 
 export function GuideOverview({ project }: { project: ProjectDetail }) {
@@ -68,6 +69,7 @@ export function GuideOverview({ project }: { project: ProjectDetail }) {
             </li>
           ))}
         </ol>
+        {version.parentVersionId && <ParentDiff key={version.id} projectId={project.id} version={version} parentNumber={guide.versions.find((v) => v.id === version.parentVersionId)?.versionNumber ?? null} />}
         {version.sourceText && (
           <details>
             <summary>{t.showSource}</summary>
@@ -101,5 +103,23 @@ export function GuideOverview({ project }: { project: ProjectDetail }) {
         </table>
       </section>
     </>
+  );
+}
+
+/** Diff consultable de una versión respecto a la versión de la que parte (REQ-082). */
+function ParentDiff({ projectId, version, parentNumber }: { projectId: string; version: GuideVersionDto; parentNumber: number | null }) {
+  const [parent, setParent] = useState<GuideVersionDto | null>(null);
+  const [open, setOpen] = useState(false);
+  useEffect(() => {
+    if (!open || !version.parentVersionId) return;
+    let cancelled = false;
+    api.version(projectId, version.parentVersionId).then((v) => { if (!cancelled) setParent(v); }).catch(() => {});
+    return () => { cancelled = true; };
+  }, [open, projectId, version.parentVersionId]);
+  return (
+    <details className="parent-diff" onToggle={(e) => setOpen((e.target as HTMLDetailsElement).open)}>
+      <summary>{es.protocolDocs.diff.show(parentNumber ?? 0)}</summary>
+      {parent && parent.id === version.parentVersionId ? <VersionDiff before={parent} after={version} /> : open && <p>{es.common.loading}</p>}
+    </details>
   );
 }

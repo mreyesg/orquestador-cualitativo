@@ -3,7 +3,7 @@ import type { HelpKey, SectionKey } from '../i18n/es.ts';
 
 export const SECTIONS: SectionKey[] = ['diseno', 'guia', 'protocolo', 'sesiones', 'datos', 'analisis', 'informe'];
 export type PageKey = SectionKey | 'inicio';
-const SUBS: Partial<Record<PageKey, string[]>> = { diseno: ['pertinencia'], guia: ['editar', 'importar', 'revision', 'matriz'] };
+const SUBS: Partial<Record<PageKey, string[]>> = { diseno: ['pertinencia'], guia: ['editar', 'importar', 'revision', 'matriz'], protocolo: ['setting', 'consentimiento', 'manejo', 'pilotaje'] };
 
 export type Route = { name: 'dashboard' } | { name: 'section'; projectId: string; section: PageKey; sub: string | null };
 

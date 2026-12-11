@@ -23,30 +23,12 @@ export function GuideEditor({ project, after }: { project: ProjectDetail; after:
 }
 
 function Editor({ project, base, nextNumber, after }: { project: ProjectDetail; base: GuideVersionDto | null; nextNumber: number; after: () => Promise<void> }) {
-  const [rows, setRows] = useState<Row[]>(() => fromVersion(base));
-  const [reason, setReason] = useState('');
-  const [error, setError] = useState<string | null>(null);
   const t = es.editor;
   const field = (k: string) => project.fields.find((f) => f.key === k)?.value;
-
-  const update = (key: number, patch: Partial<Row>) => setRows(rows.map((r) => (r.key === key ? { ...r, ...patch } : r)));
-  const move = (i: number, d: -1 | 1) => {
-    const next = [...rows];
-    const [r] = next.splice(i, 1);
-    next.splice(i + d, 0, r!);
-    setRows(next);
-  };
-  const save = async (e: React.FormEvent) => {
-    e.preventDefault();
-    const items = rows.filter((r) => r.text.trim()).map(({ key: _k, ...r }) => ({ ...r, text: r.text.trim() }));
-    if (!items.length) return setError(t.needOne);
-    try {
-      await api.saveVersion(project.id, items, reason, base?.id ?? null);
-      await after();
-      window.location.hash = href.section(project.id, 'guia');
-    } catch (err) {
-      setError(es.common.errorPrefix + (err as Error).message);
-    }
+  const save = async (items: GuideItemInput[], reason: string) => {
+    await api.saveVersion(project.id, items, reason, base?.id ?? null);
+    await after();
+    window.location.hash = href.section(project.id, 'guia');
   };
 
   return (
@@ -70,70 +52,106 @@ function Editor({ project, base, nextNumber, after }: { project: ProjectDetail; 
         )}
       </section>
 
-      <form onSubmit={save} aria-labelledby="items-edit-heading">
-        <h2 id="items-edit-heading">{t.itemsHeading}</h2>
-        {rows.length === 0 && <p className="empty">{t.empty}</p>}
-        <ol className="editor-items">
-          {rows.map((r, i) => {
-            const id = `item-${r.key}`;
-            return (
-              <li key={r.key} className="editor-item" data-item-index={i + 1}>
-                <label htmlFor={`${id}-text`}>{t.itemText(i + 1)}</label>
-                <textarea id={`${id}-text`} rows={2} value={r.text} onChange={(e) => update(r.key, { text: e.target.value })} />
-                {r.text.trim() && <RiskBadges risks={detectRisks(r.text)} />}
-                <div className="editor-grid">
-                  <label>
-                    {t.itemType}
-                    <select value={r.itemType} onChange={(e) => update(r.key, { itemType: e.target.value as Row['itemType'] })}>
-                      {GuideItemType.options.map((o) => <option key={o} value={o}>{es.guide.itemTypes[o]}</option>)}
-                    </select>
-                  </label>
-                  <label>
-                    {t.linkRq}
-                    <select value={r.researchQuestionId ?? ''} onChange={(e) => update(r.key, { researchQuestionId: e.target.value || null })}>
-                      <option value="">{t.none}</option>
-                      {project.researchQuestions.map((q, k) => <option key={q.id} value={q.id}>{`${k + 1}. ${q.text}`}</option>)}
-                    </select>
-                  </label>
-                  <label>
-                    {t.linkObjective}
-                    <select value={r.objectiveId ?? ''} onChange={(e) => update(r.key, { objectiveId: e.target.value || null })}>
-                      <option value="">{t.none}</option>
-                      {project.objectives.map((o, k) => <option key={o.id} value={o.id}>{`${k + 1}. ${o.text}`}</option>)}
-                    </select>
-                  </label>
-                  <label>
-                    {t.minutes}
-                    <input type="number" min={0} max={240} value={r.estimatedMinutes ?? ''} onChange={(e) => update(r.key, { estimatedMinutes: e.target.value === '' ? null : Number(e.target.value) })} />
-                  </label>
-                  <label>
-                    {t.expectedEvidence}
-                    <input value={r.expectedEvidence ?? ''} onChange={(e) => update(r.key, { expectedEvidence: e.target.value || null })} />
-                  </label>
-                  <label>
-                    {t.languageNotes}
-                    <input value={r.languageNotes ?? ''} onChange={(e) => update(r.key, { languageNotes: e.target.value || null })} />
-                  </label>
-                </div>
-                <div className="item-actions">
-                  <button type="button" className="secondary" disabled={i === 0} onClick={() => move(i, -1)}>{t.moveUp}</button>
-                  <button type="button" className="secondary" disabled={i === rows.length - 1} onClick={() => move(i, 1)}>{t.moveDown}</button>
-                  <button type="button" className="secondary" onClick={() => setRows(rows.filter((x) => x.key !== r.key))}>{t.remove}</button>
-                </div>
-              </li>
-            );
-          })}
-        </ol>
-        <button type="button" className="secondary" onClick={() => setRows([...rows, blank()])}>{t.addItem}</button>
-        <div className="inline-form">
-          <label htmlFor="change-reason">{t.changeReason}</label>
-          <input id="change-reason" value={reason} onChange={(e) => setReason(e.target.value)} />
-        </div>
-        <div className="form-actions">
-          <button type="submit">{t.saveVersion(nextNumber)}</button>
-        </div>
-        {error && <p role="alert" className="error">{error}</p>}
-      </form>
+      <ItemsForm project={project} base={base} idPrefix="edit" heading={t.itemsHeading} reasonLabel={t.changeReason} reasonRequired={false} submitLabel={t.saveVersion(nextNumber)} onSubmit={save} />
     </>
+  );
+}
+
+/** Lista editable de preguntas. La usan el editor de la guía y la revisión desde el pilotaje (REQ-082). */
+export function ItemsForm({ project, base, idPrefix, heading, reasonLabel, reasonRequired, submitLabel, onSubmit }: {
+  project: ProjectDetail; base: GuideVersionDto | null; idPrefix: string; heading: string; reasonLabel: string; reasonRequired: boolean; submitLabel: string;
+  onSubmit: (items: GuideItemInput[], reason: string) => Promise<void>;
+}) {
+  const [rows, setRows] = useState<Row[]>(() => fromVersion(base));
+  const [reason, setReason] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const t = es.editor;
+  const update = (key: number, patch: Partial<Row>) => setRows(rows.map((r) => (r.key === key ? { ...r, ...patch } : r)));
+  const move = (i: number, d: -1 | 1) => {
+    const next = [...rows];
+    const [r] = next.splice(i, 1);
+    next.splice(i + d, 0, r!);
+    setRows(next);
+  };
+  const save = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const items = rows.filter((r) => r.text.trim()).map(({ key: _k, ...r }) => ({ ...r, text: r.text.trim() }));
+    if (!items.length) return setError(t.needOne);
+    setError(null);
+    setBusy(true);
+    try {
+      await onSubmit(items, reason);
+    } catch (err) {
+      setError(es.common.errorPrefix + (err as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <form onSubmit={save} aria-labelledby={`${idPrefix}-items-heading`}>
+      <h2 id={`${idPrefix}-items-heading`}>{heading}</h2>
+      {rows.length === 0 && <p className="empty">{t.empty}</p>}
+      <ol className="editor-items">
+        {rows.map((r, i) => {
+          const id = `${idPrefix}-item-${r.key}`;
+          return (
+            <li key={r.key} className="editor-item" data-item-index={i + 1}>
+              <label htmlFor={`${id}-text`}>{t.itemText(i + 1)}</label>
+              <textarea id={`${id}-text`} rows={2} value={r.text} onChange={(e) => update(r.key, { text: e.target.value })} />
+              {r.text.trim() && <RiskBadges risks={detectRisks(r.text)} />}
+              <div className="editor-grid">
+                <label>
+                  {t.itemType}
+                  <select value={r.itemType} onChange={(e) => update(r.key, { itemType: e.target.value as Row['itemType'] })}>
+                    {GuideItemType.options.map((o) => <option key={o} value={o}>{es.guide.itemTypes[o]}</option>)}
+                  </select>
+                </label>
+                <label>
+                  {t.linkRq}
+                  <select value={r.researchQuestionId ?? ''} onChange={(e) => update(r.key, { researchQuestionId: e.target.value || null })}>
+                    <option value="">{t.none}</option>
+                    {project.researchQuestions.map((q, k) => <option key={q.id} value={q.id}>{`${k + 1}. ${q.text}`}</option>)}
+                  </select>
+                </label>
+                <label>
+                  {t.linkObjective}
+                  <select value={r.objectiveId ?? ''} onChange={(e) => update(r.key, { objectiveId: e.target.value || null })}>
+                    <option value="">{t.none}</option>
+                    {project.objectives.map((o, k) => <option key={o.id} value={o.id}>{`${k + 1}. ${o.text}`}</option>)}
+                  </select>
+                </label>
+                <label>
+                  {t.minutes}
+                  <input type="number" min={0} max={240} value={r.estimatedMinutes ?? ''} onChange={(e) => update(r.key, { estimatedMinutes: e.target.value === '' ? null : Number(e.target.value) })} />
+                </label>
+                <label>
+                  {t.expectedEvidence}
+                  <input value={r.expectedEvidence ?? ''} onChange={(e) => update(r.key, { expectedEvidence: e.target.value || null })} />
+                </label>
+                <label>
+                  {t.languageNotes}
+                  <input value={r.languageNotes ?? ''} onChange={(e) => update(r.key, { languageNotes: e.target.value || null })} />
+                </label>
+              </div>
+              <div className="item-actions">
+                <button type="button" className="secondary" disabled={i === 0} onClick={() => move(i, -1)}>{t.moveUp}</button>
+                <button type="button" className="secondary" disabled={i === rows.length - 1} onClick={() => move(i, 1)}>{t.moveDown}</button>
+                <button type="button" className="secondary" onClick={() => setRows(rows.filter((x) => x.key !== r.key))}>{t.remove}</button>
+              </div>
+            </li>
+          );
+        })}
+      </ol>
+      <button type="button" className="secondary" onClick={() => setRows([...rows, blank()])}>{t.addItem}</button>
+      <div className="inline-form">
+        <label htmlFor={`${idPrefix}-change-reason`}>{reasonLabel}</label>
+        <input id={`${idPrefix}-change-reason`} value={reason} required={reasonRequired} onChange={(e) => setReason(e.target.value)} />
+      </div>
+      <div className="form-actions">
+        <button type="submit" disabled={busy}>{submitLabel}</button>
+      </div>
+      {error && <p role="alert" className="error">{error}</p>}
+    </form>
   );
 }

@@ -78,6 +78,35 @@ test('capturas de las pantallas principales', async ({ page }, info) => {
   await expect(page.getByRole('heading', { level: 1, name: es.editor.heading })).toBeVisible();
   await shot(page, p, '08-guia-editar');
 
+  // Protocolo, plantillas y pilotaje (hito 3).
+  const P = es.protocolDocs;
+  await page.goto(`/#/p/${id}/protocolo/setting`);
+  await expect(page.getByRole('heading', { level: 1, name: P.setting.heading })).toBeVisible();
+  await page.getByLabel(P.setting.fields.modality.label, { exact: true }).fill('Videollamada desde un espacio privado');
+  await page.getByRole('button', { name: P.setting.addArtifact }).click();
+  await page.getByLabel(P.setting.artifactName(1)).fill('Línea de tiempo de trámites');
+  await page.getByRole('button', { name: P.setting.save }).click();
+  await expect(page.getByRole('status')).toHaveText(P.saved(1));
+  await shot(page, p, '08a-protocolo-setting');
+
+  await page.goto(`/#/p/${id}/protocolo/consentimiento`);
+  await expect(page.getByTestId('draft-banner')).toBeVisible();
+  await shot(page, p, '08b-protocolo-consentimiento');
+
+  await page.goto(`/#/p/${id}/protocolo/pilotaje`);
+  const pilotForm = page.locator('section[aria-labelledby="pilot-new-heading"]');
+  await pilotForm.getByLabel(P.pilot.label).fill('Piloto 1');
+  await pilotForm.getByLabel(P.pilot.observations.clarity.label, { exact: true }).fill('La pregunta 2 se respondió con sí o no.');
+  await pilotForm.getByRole('button', { name: P.pilot.create }).click();
+  const card = page.locator('article.pilot[data-pilot-label="Piloto 1"]');
+  await card.getByRole('button', { name: P.pilot.reviseHeading }).click();
+  await card.getByLabel(es.editor.itemText(2)).fill('¿Cómo usa usted la banca en línea en su día a día?');
+  await card.getByLabel(P.pilot.reviseReason).fill('Abrir la pregunta 2 tras el pilotaje');
+  await card.getByRole('button', { name: P.pilot.reviseSubmit }).click();
+  await expect(card.getByTestId('pilot-revised')).toBeVisible();
+  await expect(card.locator('.version-diff')).toBeVisible();
+  await shot(page, p, '08c-protocolo-pilotaje');
+
   for (const section of ['guia', 'protocolo', 'sesiones', 'datos', 'analisis', 'informe'] as const) {
     await nav(page).getByRole('link', { name: es.nav.sections[section], exact: true }).click();
     await expect(page.getByRole('heading', { level: 1, name: es.sections[section].heading })).toBeVisible();

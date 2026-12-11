@@ -28,6 +28,16 @@ function detail(e: AuditEventDto): string {
     }
     case 'guide.review_applied':
       return D.applied(Number(d.accepted), Number(d.modified), Number(d.rejected));
+    case 'protocol.version_saved': {
+      const kind = String(d.kind);
+      const label = kind === 'protocol' ? es.protocolDocs.links.setting : kind === 'consent_template' ? es.protocolDocs.links.consentimiento : es.protocolDocs.links.manejo;
+      return `${label} · v${Number(d.versionNumber)}`;
+    }
+    case 'pilot.recorded':
+    case 'pilot.updated':
+      return String(d.label);
+    case 'pilot.revision_created':
+      return `${String(d.label)} · v${Number(d.baseVersionNumber)} → v${Number(d.newVersionNumber)}`;
     case 'pertinence.assessed':
     case 'pertinence.followed':
     case 'pertinence.proceeded_against': {

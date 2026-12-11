@@ -35,7 +35,7 @@ Migraciones en `src/server/db/migrations/NNN_*.sql`, aplicadas en orden al abrir
   - `instrument_versions` y `transcript_segments` no admiten actualización del contenido: los cambios crean versiones nuevas.
   - `ai_suggestions` exige que el estado `suggested` vaya sin fecha de decisión y que cualquier otro estado la tenga.
 
-## API (hitos 1 y 2)
+## API (hitos 1 a 3)
 
 Todas las entradas se validan con Zod (`src/shared/api.ts`, REQ-131). Errores: 400 validación o ruta insegura, 404 no existe, 409 confirmación incorrecta.
 
@@ -59,6 +59,11 @@ Todas las entradas se validan con Zod (`src/shared/api.ts`, REQ-131). Errores: 4
 | `GET /api/projects/:id/guide/reviews/:reviewId` | Una revisión |
 | `PATCH /api/projects/:id/guide/changes/:changeId` | Aceptar, modificar o rechazar un cambio |
 | `POST /api/projects/:id/guide/reviews/:reviewId/apply` | Generar la versión revisada (exige decidir todos los cambios) |
+| `GET/POST /api/projects/:id/protocol` | Protocolo, setting y artefactos de elicitación (cada guardado es una versión) |
+| `GET/POST /api/projects/:id/templates/:kind` | Plantillas `consent_template` y `data_management_template` (borradores versionados) |
+| `GET/POST /api/projects/:id/pilots` | Registros de pilotaje |
+| `PATCH /api/projects/:id/pilots/:pilotId` | Editar observaciones de un pilotaje |
+| `POST /api/projects/:id/pilots/:pilotId/revision` | Versión nueva de la guía (`pilot_revision`) a partir del pilotaje |
 
 ## Cartuchos (hito 1)
 

@@ -1,10 +1,11 @@
 import type { DossierFieldKey, EntryPoint, FieldStatus, HelpLevel } from '../shared/dossier.ts';
 import type { IndicatorLevel } from '../shared/indicator.ts';
-import type { ChangeKind, Detector, GuideItemType, RiskFlag } from '../shared/guide.ts';
+import type { ChangeKind, Detector, DiffRow, GuideItemType, RiskFlag } from '../shared/guide.ts';
+import type { PilotObservationKey, ProtocolFieldKey } from '../shared/protocol.ts';
 import type { AlternativeCode, LimitCode, PertinenceResult, QuestionKey, ReasonCode } from '../shared/pertinence.ts';
 
 export type SectionKey = 'diseno' | 'guia' | 'protocolo' | 'sesiones' | 'datos' | 'analisis' | 'informe';
-export type HelpKey = 'dashboard' | 'inicio' | 'pertinencia' | 'editar' | 'importar' | 'revision' | 'matriz' | SectionKey;
+export type HelpKey = 'dashboard' | 'inicio' | 'pertinencia' | 'editar' | 'importar' | 'revision' | 'matriz' | 'setting' | 'consentimiento' | 'manejo' | 'pilotaje' | SectionKey;
 
 /** Textos de interfaz en español. Ningún componente debe contener texto visible fuera de este archivo. */
 export const es = {
@@ -180,7 +181,7 @@ export const es = {
       columns: { when: 'Fecha', actor: 'Autoría', action: 'Acción', detail: 'Detalle' },
       details: {
         version: (n: number, origin: string, items: number) => `v${n} · ${origin} · ${items} preguntas`,
-        imported: (items: number, rqs: number, objectives: number) => `${items} preguntas · ${rqs} preguntas de investigación y ${objectives} objetivos extraídos`,
+        imported: (items: number, rqs: number, objectives: number) => `${items} ${items === 1 ? 'pregunta' : 'preguntas'} · extraídos: ${rqs} ${rqs === 1 ? 'pregunta' : 'preguntas'} de investigación y ${objectives} ${objectives === 1 ? 'objetivo' : 'objetivos'}`,
         review: (changes: number) => `${changes} cambios propuestos`,
         applied: (a: number, m: number, r: number) => `${a} aceptados · ${m} editados · ${r} rechazados`,
       },
@@ -408,6 +409,116 @@ export const es = {
     unlinked: 'Sin vínculo',
   },
   actors: { human: 'Persona', system: 'Sistema', ai: 'IA' },
+  protocolDocs: {
+    linksHeading: 'Documentos del protocolo',
+    back: 'Volver a Protocolo y ética',
+    links: {
+      setting: 'Protocolo y contexto de las entrevistas',
+      consentimiento: 'Plantilla de consentimiento',
+      manejo: 'Plantilla de manejo de datos',
+      pilotaje: 'Pilotaje',
+    },
+    linkHints: {
+      setting: 'Condiciones de las entrevistas y artefactos de elicitación.',
+      consentimiento: 'Borrador editable para revisión institucional.',
+      manejo: 'Borrador editable para revisión institucional.',
+      pilotaje: 'Observaciones del pilotaje y versión revisada de la guía.',
+    },
+    reasonLabel: 'Motivo del cambio (opcional)',
+    saved: (n: number) => `Guardado como versión ${n}. Las versiones anteriores se conservan.`,
+    versionsHeading: 'Versiones',
+    noVersions: 'Aún no hay versiones guardadas.',
+    versionItem: (n: number, date: string, reason: string | null) => `v${n} · ${date}${reason ? ` · ${reason}` : ''}`,
+    setting: {
+      heading: 'Protocolo y contexto de las entrevistas',
+      intro: 'Describe las condiciones en que harás las entrevistas. Puedes dejar aspectos sin definir y completarlos más tarde. Cada guardado crea una versión nueva.',
+      fromDossier: (v: string) => `En el expediente: ${v}`,
+      fields: {
+        modality: { label: 'Modalidad', hint: 'Presencial, videollamada, teléfono…' },
+        space: { label: 'Espacio', hint: 'Dónde se hará la entrevista.' },
+        privacy: { label: 'Privacidad', hint: 'Cómo evitarás que terceros escuchen la conversación.' },
+        devices: { label: 'Dispositivos', hint: 'Equipos y programas que usarás.' },
+        microphones: { label: 'Micrófonos', hint: 'Tipo, ubicación y prueba previa.' },
+        third_parties: { label: 'Presencia de terceros', hint: 'Si puede haber otras personas presentes y cómo lo manejarás.' },
+        accessibility: { label: 'Accesibilidad', hint: 'Ajustes para que la persona pueda participar: lenguaje, formato, pausas, apoyos.' },
+        duration: { label: 'Duración', hint: 'Tiempo previsto y cómo anunciarás el cierre.' },
+        rapport: { label: 'Vínculo y apertura', hint: 'Cómo presentarás el estudio y crearás un clima de confianza.' },
+        order: { label: 'Orden', hint: 'Secuencia prevista de bloques y qué harás si la conversación cambia de rumbo.' },
+        recording: { label: 'Grabación', hint: 'Cómo y cuándo grabarás; el permiso de grabación se pide por separado.' },
+        backup: { label: 'Respaldo', hint: 'Copia de seguridad del audio y plan si falla la grabación.' },
+        field_notes: { label: 'Notas de campo', hint: 'Qué anotarás durante y después de la entrevista.' },
+        incidents: { label: 'Incidencias', hint: 'Cómo actuarás ante interrupciones, malestar o problemas técnicos.' },
+      } satisfies Record<ProtocolFieldKey, { label: string; hint: string }>,
+      artifactsHeading: 'Artefactos o tareas de elicitación',
+      artifactsIntro: 'Registra materiales o ejercicios que usarás en la entrevista (por ejemplo, una línea de tiempo o tarjetas). La aplicación solo los registra: no interpreta conductas ni respuestas.',
+      artifactsEmpty: 'Sin artefactos registrados.',
+      artifactName: (n: number) => `Nombre del artefacto ${n}`,
+      artifactPurpose: (n: number) => `Propósito del artefacto ${n}`,
+      artifactInstructions: (n: number) => `Instrucciones del artefacto ${n}`,
+      addArtifact: 'Añadir artefacto',
+      removeArtifact: (n: number) => `Quitar el artefacto ${n}`,
+      artifactNameRequired: 'Cada artefacto necesita un nombre.',
+      save: 'Guardar protocolo',
+    },
+    templates: {
+      consent_template: {
+        heading: 'Plantilla de consentimiento',
+        intro: 'Parte de esta estructura y adáptala a tu estudio y a las exigencias de tu institución.',
+      },
+      data_management_template: {
+        heading: 'Plantilla de manejo de datos',
+        intro: 'Describe cómo recogerás, guardarás, protegerás y eliminarás los datos.',
+      },
+      draftBanner: 'Borrador: requiere revisión institucional. La aplicación no concede aprobación ética ni decide si tu estudio está exento.',
+      usingDefault: 'Todavía no has guardado esta plantilla: se muestra la estructura inicial.',
+      textLabel: 'Texto de la plantilla',
+      save: 'Guardar plantilla',
+    },
+    pilot: {
+      heading: 'Pilotaje',
+      intro: 'Registra lo que observes en cada entrevista piloto. Tú decides qué cambiar: cada revisión crea una versión nueva de la guía y la versión pilotada se conserva.',
+      needGuide: 'Para registrar un pilotaje necesitas al menos una versión de la guía.',
+      toGuide: 'Ir a la guía',
+      newHeading: 'Nuevo registro de pilotaje',
+      label: 'Etiqueta del pilotaje (obligatoria)',
+      labelHint: 'Sin datos identificativos; por ejemplo, «Piloto 1».',
+      date: 'Fecha',
+      version: 'Versión de la guía pilotada',
+      minutes: 'Duración real (minutos)',
+      observations: {
+        clarity: { label: 'Claridad', hint: 'Preguntas que se entendieron de forma distinta a lo previsto.' },
+        coverage: { label: 'Cobertura', hint: 'Temas o preguntas de investigación que quedaron sin abordar.' },
+        sequence: { label: 'Secuencia', hint: 'Problemas con el orden o las transiciones.' },
+        duration: { label: 'Duración', hint: 'Comparación con el tiempo previsto.' },
+        redundancies: { label: 'Redundancias', hint: 'Preguntas que repitieron información.' },
+        poor_responses: { label: 'Respuestas escasas', hint: 'Preguntas que produjeron respuestas breves; describe la pregunta, no a la persona.' },
+        unplanned_followups: { label: 'Seguimientos no previstos', hint: 'Sondeos que tuviste que improvisar.' },
+        technical_issues: { label: 'Problemas técnicos', hint: 'Audio, conexión, equipos.' },
+        resulting_revisions: { label: 'Revisiones resultantes', hint: 'Qué decides cambiar en la guía.' },
+      } satisfies Record<PilotObservationKey, { label: string; hint: string }>,
+      create: 'Guardar registro',
+      update: 'Guardar cambios del registro',
+      editSummary: 'Editar el registro',
+      listHeading: 'Registros de pilotaje',
+      empty: 'Aún no hay registros de pilotaje.',
+      summary: (label: string, n: number, date: string | null) => `${label} · guía v${n}${date ? ` · ${date}` : ''}`,
+      reviseHeading: 'Revisar la guía a partir de este pilotaje',
+      reviseIntro: (n: number) => `Edita las preguntas de la versión ${n}. Al guardar se crea una versión nueva de origen «revisión de pilotaje».`,
+      reviseReason: 'Motivo de la revisión',
+      reviseSubmit: 'Crear la versión revisada',
+      revisedTo: (n: number) => `Este pilotaje generó la versión ${n} de la guía.`,
+      noObservations: 'Sin observaciones registradas.',
+    },
+    diff: {
+      heading: (from: number, to: number) => `Cambios de la versión ${from} a la ${to}`,
+      before: 'Antes',
+      after: 'Después',
+      kinds: { same: 'Sin cambios', changed: 'Modificada', removed: 'Eliminada', added: 'Añadida' } satisfies Record<DiffRow['kind'], string>,
+      summary: (c: number, r: number, a: number) => `${c} ${c === 1 ? 'modificada' : 'modificadas'} · ${r} ${r === 1 ? 'eliminada' : 'eliminadas'} · ${a} ${a === 1 ? 'añadida' : 'añadidas'}`,
+      sameHidden: (n: number) => `Mostrar ${n} ${n === 1 ? 'pregunta sin cambios' : 'preguntas sin cambios'}`,
+      show: (n: number) => `Ver cambios respecto a la versión ${n}`,
+    },
+  },
   auditActions: {
     'project.created': 'Proyecto creado',
     'project.updated': 'Proyecto modificado',
@@ -427,6 +538,10 @@ export const es = {
     'guide.review_created': 'Propuestas de revisión generadas',
     'guide.change_decided': 'Decisión sobre un cambio propuesto',
     'guide.review_applied': 'Versión revisada generada',
+    'protocol.version_saved': 'Documento del protocolo guardado',
+    'pilot.recorded': 'Pilotaje registrado',
+    'pilot.updated': 'Registro de pilotaje modificado',
+    'pilot.revision_created': 'Versión de la guía creada desde el pilotaje',
   } as Record<string, string>,
   deleteProject: {
     heading: 'Borrar proyecto',
@@ -536,6 +651,42 @@ export const helpContent: Record<HelpKey, HelpEntry> = {
     },
     assisted: { body: 'Revisa la cobertura de cada pregunta de investigación.' },
     expert: { body: 'Cobertura pregunta–investigación.' },
+  },
+  setting: {
+    sourceIds: ['tong2007'],
+    guided: {
+      body: 'La lista COREQ propone informar dónde se recogieron los datos, si había otras personas presentes, si se grabó el audio, si se tomaron notas de campo y cuánto duraron las entrevistas. Dejarlo previsto en el protocolo facilita después un informe transparente.',
+      questions: ['¿Dónde y cómo harás las entrevistas, y quién más podría estar presente?', '¿Qué harás si la grabación falla?'],
+    },
+    assisted: { body: 'Documenta el contexto, la grabación, las notas de campo y la duración: COREQ pide informarlos.' },
+    expert: { body: 'Contexto y registro (COREQ).' },
+  },
+  consentimiento: {
+    sourceIds: ['obrien2014'],
+    guided: {
+      body: 'La lista SRQR incluye informar sobre la revisión ética y el consentimiento de las personas participantes. Esta plantilla es solo un punto de partida: tu institución decide qué debe contener y si el estudio requiere revisión.',
+      questions: ['¿Qué exige tu institución en la hoja de información y consentimiento?', '¿Cómo pedirás por separado el permiso de grabación?'],
+    },
+    assisted: { body: 'Adapta la plantilla y llévala a revisión institucional.' },
+    expert: { body: 'Borrador de consentimiento.' },
+  },
+  manejo: {
+    sourceIds: ['obrien2014'],
+    guided: {
+      body: 'La lista SRQR pide describir cómo se procesaron los datos, incluidas su gestión, su protección y la desidentificación. Conviene decidir antes de las entrevistas dónde se guardará el audio, quién accede y cómo se asignan los seudónimos.',
+      questions: ['¿Dónde se guardarán el audio y las transcripciones, y quién podrá acceder?', '¿Cuándo y cómo se eliminarán los datos?'],
+    },
+    assisted: { body: 'Define almacenamiento, acceso, seudonimización y conservación.' },
+    expert: { body: 'Plan de manejo de datos.' },
+  },
+  pilotaje: {
+    sourceIds: ['kallio2016', 'castillo2016'],
+    guided: {
+      body: 'Kallio et al. incluyen el pilotaje como una fase del desarrollo de la guía, y Castillo-Montoya propone pilotar el protocolo después de recibir retroalimentación. Registra lo que observes y decide tú qué cambiar: cada revisión crea una versión nueva de la guía.',
+      questions: ['¿Qué preguntas se entendieron de forma distinta a lo previsto?', '¿Qué seguimientos tuviste que improvisar?'],
+    },
+    assisted: { body: 'Registra lo observado en el pilotaje y crea la versión revisada.' },
+    expert: { body: 'Pilotaje y versión revisada.' },
   },
   protocolo: {
     sourceIds: ['castillo2016'],

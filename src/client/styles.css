@@ -183,3 +183,30 @@ legend { font-weight: 600; padding: 0 0.25rem; }
 .editor-item > .badge, .editor-item > .risk-badges { justify-self: start; }
 button:disabled { opacity: 1; background: #c7ccd4; color: #3d434c; border-color: #c7ccd4; cursor: not-allowed; }
 button.secondary:disabled { background: transparent; color: #6b7280; border-color: #c7ccd4; }
+
+/* Hito 3: protocolo, plantillas y pilotaje */
+.doc-links { padding-left: 1.2rem; }
+.doc-links li { margin: 0.3rem 0; }
+.protocol-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr)); gap: 0.6rem 1rem; }
+.artifacts { padding-left: 1.2rem; }
+.artifact { display: grid; gap: 0.35rem; padding: 0.5rem 0; border-bottom: 1px solid var(--line); }
+.artifact label { display: grid; gap: 0.15rem; font-size: 0.9rem; }
+.artifact > button { justify-self: start; }
+.draft-banner { font-weight: 600; }
+.template-text { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 0.88rem; }
+.pilot-form .field-row { margin-top: 0.4rem; }
+.pilot { border: 1px solid var(--line); border-radius: 6px; padding: 0.6rem 0.8rem; margin: 0.75rem 0; }
+.pilot h3 { margin-top: 0; }
+.pilot-observations { display: grid; gap: 0.3rem; margin: 0.4rem 0; }
+.pilot-observations dt { font-weight: 600; }
+.pilot-observations dd { margin: 0 0 0.2rem; }
+.pilot-revision { margin-top: 0.6rem; }
+.version-diff table { width: 100%; border-collapse: collapse; }
+.version-diff th, .version-diff td { text-align: left; vertical-align: top; padding: 0.35rem 0.5rem; border-bottom: 1px solid var(--line); }
+.version-diff .diff-changed td, .version-diff .diff-added td:last-child { background: #edf6ef; }
+.version-diff .diff-removed td:first-child, .version-diff .diff-changed td:first-child { background: #fbeeee; }
+.diff-kind { margin-left: 0.4rem; }
+.parent-diff { margin: 0.5rem 0; }
+.editor-grid > label { align-content: start; }
+.back-link { display: inline-block; margin: 0.25rem 0; font-size: 0.9rem; }
+.diff-same { margin-top: 0.4rem; }

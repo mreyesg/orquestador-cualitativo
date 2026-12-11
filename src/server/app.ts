@@ -12,6 +12,7 @@ import { ConflictError, NotFoundError } from './repositories/projects.ts';
 import { ValidationError } from './routes/validation.ts';
 import { projectRoutes } from './routes/projects.ts';
 import { designRoutes } from './routes/design.ts';
+import { protocolRoutes } from './routes/protocol.ts';
 
 export interface AppDeps {
   db: Db;
@@ -43,5 +44,6 @@ export function buildApp({ db, storage, registry = createProductionRegistry(), l
 
   projectRoutes(app, db, storage);
   designRoutes(app, db);
+  protocolRoutes(app, db);
   return app;
 }

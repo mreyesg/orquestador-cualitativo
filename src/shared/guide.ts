@@ -304,3 +304,48 @@ export function applyDecisions(items: MatrixItem[], changes: DecidedChange[]): O
   }
   return rows.map(({ key: _k, ...r }, i) => ({ ...r, position: i + 1 }));
 }
+
+/** Fila del diff entre dos versiones de la guía (REQ-082: diff consultable). */
+export type DiffRow =
+  | { kind: 'same'; before: string; after: string }
+  | { kind: 'changed'; before: string; after: string }
+  | { kind: 'removed'; before: string; after: null }
+  | { kind: 'added'; before: null; after: string };
+
+/**
+ * Compara dos listas de preguntas por subsecuencia común más larga (texto normalizado).
+ * Una eliminación seguida de una adición en el mismo lugar se presenta como cambio.
+ */
+export function diffItems(before: string[], after: string[]): DiffRow[] {
+  const a = before.map(normalize);
+  const b = after.map(normalize);
+  const n = a.length;
+  const m = b.length;
+  const lcs: number[][] = Array.from({ length: n + 1 }, () => new Array<number>(m + 1).fill(0));
+  for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--) lcs[i]![j] = a[i] === b[j] ? lcs[i + 1]![j + 1]! + 1 : Math.max(lcs[i + 1]![j]!, lcs[i]![j + 1]!);
+  const raw: DiffRow[] = [];
+  let i = 0;
+  let j = 0;
+  while (i < n || j < m) {
+    if (i < n && j < m && a[i] === b[j]) raw.push({ kind: 'same', before: before[i++]!, after: after[j++]! });
+    else if (j < m && (i === n || lcs[i]![j + 1]! >= lcs[i + 1]![j]!)) raw.push({ kind: 'added', before: null, after: after[j++]! });
+    else raw.push({ kind: 'removed', before: before[i++]!, after: null });
+  }
+  // Emparejar bloques contiguos de eliminaciones y adiciones como cambios.
+  const out: DiffRow[] = [];
+  for (let k = 0; k < raw.length; ) {
+    if (raw[k]!.kind === 'same') { out.push(raw[k++]!); continue; }
+    const removed: string[] = [];
+    const added: string[] = [];
+    while (k < raw.length && raw[k]!.kind !== 'same') {
+      const r = raw[k++]!;
+      if (r.kind === 'removed') removed.push(r.before);
+      else if (r.kind === 'added') added.push(r.after);
+    }
+    const pairs = Math.min(removed.length, added.length);
+    for (let p = 0; p < pairs; p++) out.push({ kind: 'changed', before: removed[p]!, after: added[p]! });
+    for (const r of removed.slice(pairs)) out.push({ kind: 'removed', before: r, after: null });
+    for (const x of added.slice(pairs)) out.push({ kind: 'added', before: null, after: x });
+  }
+  return out;
+}

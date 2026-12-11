@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { AuditActor, DossierFieldKey, EntryPoint, FieldStatus, HelpLevel } from './dossier.ts';
 import { GuideItemInput, GuideItemType, ChangeKind, Detector } from './guide.ts';
 import { PertinenceAnswers, PertinenceResult } from './pertinence.ts';
+import { PilotObservationKey, ProtocolContent, TEMPLATE_KINDS } from './protocol.ts';
 
 const Id = z.string().uuid();
 const Title = z.string().trim().min(1, 'El título no puede estar vacío').max(200);
@@ -215,3 +216,48 @@ export const PertinenceDto = z.object({
   createdAt: z.string(),
 });
 export type PertinenceDto = z.infer<typeof PertinenceDto>;
+
+// ---- Hito 3: protocolo, plantillas y pilotaje (REQ-080 a REQ-082) ----
+export const DocumentVersionMeta = z.object({
+  id: Id,
+  versionNumber: z.number().int(),
+  changeReason: z.string().nullable(),
+  createdAt: z.string(),
+});
+export type DocumentVersionMeta = z.infer<typeof DocumentVersionMeta>;
+
+export const ProtocolVersionDto = DocumentVersionMeta.extend({ content: ProtocolContent });
+export type ProtocolVersionDto = z.infer<typeof ProtocolVersionDto>;
+export const ProtocolDto = z.object({ current: ProtocolVersionDto.nullable(), versions: z.array(DocumentVersionMeta) });
+export type ProtocolDto = z.infer<typeof ProtocolDto>;
+export const SaveProtocolInput = z.object({ content: ProtocolContent, changeReason: z.string().trim().max(2000).optional() }).strict();
+
+export const TemplateVersionDto = DocumentVersionMeta.extend({ text: z.string() });
+export type TemplateVersionDto = z.infer<typeof TemplateVersionDto>;
+export const TemplateDto = z.object({
+  kind: z.enum(TEMPLATE_KINDS),
+  current: TemplateVersionDto.nullable(),
+  versions: z.array(DocumentVersionMeta),
+  defaultText: z.string(),
+  draftMarker: z.string(),
+});
+export type TemplateDto = z.infer<typeof TemplateDto>;
+export const SaveTemplateInput = z.object({ text: z.string().trim().min(1).max(100_000), changeReason: z.string().trim().max(2000).optional() }).strict();
+
+export const PilotDto = z.object({
+  id: Id,
+  label: z.string(),
+  conductedOn: z.string().nullable(),
+  guideVersionId: Id,
+  guideVersionNumber: z.number().int(),
+  actualMinutes: z.number().int().nullable(),
+  observations: z.partialRecord(PilotObservationKey, z.string()),
+  revisionVersionId: z.string().nullable(),
+  revisionVersionNumber: z.number().int().nullable(),
+  createdAt: z.string(),
+  updatedAt: z.string(),
+});
+export type PilotDto = z.infer<typeof PilotDto>;
+export const PilotRevisionInput = z
+  .object({ items: z.array(GuideItemInput).min(1).max(200), changeReason: z.string().trim().min(3).max(2000) })
+  .strict();

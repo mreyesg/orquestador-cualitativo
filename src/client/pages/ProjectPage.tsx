@@ -18,6 +18,9 @@ import { GuideEditor } from './guide/GuideEditor.tsx';
 import { GuideImport } from './guide/GuideImport.tsx';
 import { GuideReview } from './guide/GuideReview.tsx';
 import { GuideMatrix } from './guide/GuideMatrix.tsx';
+import { ProtocolSetting } from './protocol/ProtocolSetting.tsx';
+import { TemplateEditor } from './protocol/TemplateEditor.tsx';
+import { Pilot } from './protocol/Pilot.tsx';
 
 const SECTION_FIELDS: Record<PageKey, DossierFieldKey[]> = {
   inicio: [],
@@ -85,6 +88,11 @@ export function ProjectPage({ projectId, section, sub, onChanged }: { projectId:
       {section === 'guia' && sub === 'importar' && <GuideImport project={project} after={after} />}
       {section === 'guia' && sub === 'revision' && <GuideReview project={project} after={after} />}
       {section === 'guia' && sub === 'matriz' && <GuideMatrix project={project} />}
+      {section === 'protocolo' && sub !== null && <a className="back-link" href={href.section(project.id, 'protocolo')}>← {es.protocolDocs.back}</a>}
+      {section === 'protocolo' && sub === 'setting' && <ProtocolSetting project={project} after={after} />}
+      {section === 'protocolo' && sub === 'consentimiento' && <TemplateEditor project={project} kind="consent_template" after={after} />}
+      {section === 'protocolo' && sub === 'manejo' && <TemplateEditor project={project} kind="data_management_template" after={after} />}
+      {section === 'protocolo' && sub === 'pilotaje' && <Pilot project={project} after={after} />}
       {section !== 'inicio' && section !== 'guia' && sub === null && <SectionBody project={project} section={section} audit={audit} after={after} onChanged={onChanged} />}
     </>
   );
@@ -116,6 +124,19 @@ function SectionBody({ project, section, audit, after, onChanged }: { project: P
         </section>
       )}
       {section === 'protocolo' && <p className="note">{s.protocolo.institutionalNote}</p>}
+      {section === 'protocolo' && (
+        <section aria-labelledby="protocol-docs-heading">
+          <h2 id="protocol-docs-heading">{es.protocolDocs.linksHeading}</h2>
+          <ul className="doc-links">
+            {(['setting', 'consentimiento', 'manejo', 'pilotaje'] as const).map((k) => (
+              <li key={k}>
+                <a href={href.section(project.id, 'protocolo', k)}>{es.protocolDocs.links[k]}</a>
+                <span className="hint"> · {es.protocolDocs.linkHints[k]}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
       {section === 'analisis' && (
         <section aria-labelledby="strategy-heading">
           <h2 id="strategy-heading">{s.analisis.strategyHeading}</h2>

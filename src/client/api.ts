@@ -1,8 +1,9 @@
 import { z } from 'zod';
 import {
   AlignmentDto, ApiError, AuditEventDto, ChangeDto, DossierFieldDto, GuideDto, GuideVersionDto, ImportResult, ListItemDto, PertinenceDto,
-  ProjectDetail, ProjectSummary, ReviewDto, type ListKind,
+  PilotDto, ProjectDetail, ProjectSummary, ProtocolDto, ReviewDto, TemplateDto, type ListKind,
 } from '../shared/api.ts';
+import type { PilotInput, PilotPatch, ProtocolContent, TemplateKind } from '../shared/protocol.ts';
 import type { DossierFieldKey, EntryPoint, FieldStatus, HelpLevel } from '../shared/dossier.ts';
 import { CartridgeSummary } from '../shared/cartridge.ts';
 import type { GuideItemInput } from '../shared/guide.ts';
@@ -56,4 +57,15 @@ export const api = {
   decideChange: (id: string, cid: string, decision: 'accepted' | 'modified' | 'rejected', finalText?: string) =>
     request(ChangeDto, 'PATCH', `/api/projects/${id}/guide/changes/${cid}`, finalText ? { decision, finalText } : { decision }),
   applyReview: (id: string, rid: string) => request(GuideVersionDto, 'POST', `/api/projects/${id}/guide/reviews/${rid}/apply`),
+  protocol: (id: string) => request(ProtocolDto, 'GET', `/api/projects/${id}/protocol`),
+  saveProtocol: (id: string, content: ProtocolContent, changeReason: string) =>
+    request(ProtocolDto, 'POST', `/api/projects/${id}/protocol`, { content, ...(changeReason.trim() ? { changeReason } : {}) }),
+  template: (id: string, kind: TemplateKind) => request(TemplateDto, 'GET', `/api/projects/${id}/templates/${kind}`),
+  saveTemplate: (id: string, kind: TemplateKind, text: string, changeReason: string) =>
+    request(TemplateDto, 'POST', `/api/projects/${id}/templates/${kind}`, { text, ...(changeReason.trim() ? { changeReason } : {}) }),
+  pilots: (id: string) => request(z.array(PilotDto), 'GET', `/api/projects/${id}/pilots`),
+  createPilot: (id: string, body: PilotInput) => request(PilotDto, 'POST', `/api/projects/${id}/pilots`, body),
+  updatePilot: (id: string, pid: string, patch: PilotPatch) => request(PilotDto, 'PATCH', `/api/projects/${id}/pilots/${pid}`, patch),
+  pilotRevision: (id: string, pid: string, items: GuideItemInput[], changeReason: string) =>
+    request(z.object({ pilot: PilotDto, version: GuideVersionDto }), 'POST', `/api/projects/${id}/pilots/${pid}/revision`, { items, changeReason }),
 };

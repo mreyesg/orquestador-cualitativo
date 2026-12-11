@@ -12,7 +12,7 @@ export default defineConfig({
   testIgnore: ['screenshots/**'],
   fullyParallel: true,
   reporter: [['list']],
-  use: { baseURL: `http://127.0.0.1:${E2E_CLIENT_PORT}`, trace: 'retain-on-failure' },
+  use: { baseURL: `http://127.0.0.1:${E2E_CLIENT_PORT}`, trace: 'retain-on-failure', locale: 'es-ES', timezoneId: 'America/Puerto_Rico', launchOptions: { args: ['--lang=es-ES'] } },
   projects: [
     { name: 'desktop', use: { ...devices['Desktop Chrome'], viewport: { width: 1280, height: 800 } } },
     { name: 'mobile', use: { ...devices['Pixel 7'], viewport: { width: 390, height: 844 } } },

@@ -92,8 +92,33 @@ Al rehacer las pruebas apareció un error real: el formulario del expediente se 
 
 **Después del cierre:** con aprobación de la persona usuaria se añadieron Dempsey et al. (2016) y Hollomotz (2018) como fuentes del criterio «Ética y accesibilidad» (D-023). Ahora la biblioteca tiene 10 fuentes.
 
+## Hito 3 · Protocolo y pilotaje — cerrado (2026-12-11)
+
+**Hecho**
+- Protocolo y contexto de las entrevistas: los 14 aspectos de REQ-080 y un registro de artefactos o tareas de elicitación, sin interpretación de conductas. Cada guardado es una versión inmutable (D-024).
+- Plantillas editables de consentimiento y de manejo de datos con estructura `[completar]`. La marca de borrador para revisión institucional no se puede quitar: el servidor la antepone y la interfaz la muestra siempre (REQ-081, D-025).
+- Pilotaje: registros con las observaciones de REQ-082, editables y con bitácora. Desde un registro se crea una versión `pilot_revision` de la guía; la versión pilotada queda intacta. El diff se consulta en el pilotaje y en Guía (D-026).
+- `ItemsForm`: editor de preguntas compartido entre la guía y el pilotaje (D-027).
+- Ayuda en tres niveles para las cuatro subpáginas, con fuentes de la biblioteca: COREQ para el contexto, SRQR para consentimiento y datos, Kallio y Castillo-Montoya para el pilotaje.
+- Cartucho v0.3.0 con las capacidades `protocol.setting`, `protocol.templates`, `pilot.record` y `pilot.revise`. Migración 003.
+
+**Verificación de cierre:** typecheck ✔, lint ✔, test ✔ (107 pruebas), e2e ✔ (18 pruebas, escritorio y móvil; repetidas 3 veces sin fallos), screenshots ✔ (42 capturas revisadas), `acceptance --through 3` ✔ (AC-030 en passing).
+
+**Errores reales encontrados al cerrar**
+- El formulario de protocolo se volvía a montar al guardar y perdía el mensaje de confirmación (su `key` dependía de la versión). Corregido; AC-030 lo comprueba.
+
+**Revisión de ui-verifier:** sin bloqueos. Corregido:
+- fecha en formato inglés en las pruebas (Playwright con `locale` es-ES y Chromium con `--lang=es-ES`);
+- fila desalineada en el formulario de pilotaje;
+- etiqueta obligatoria sin marcar;
+- diff que mostraba también las filas sin cambios (ahora se pliegan);
+- concordancia de singular y plural;
+- textos en inglés: «setting» pasa a «contexto», «rapport» a «vínculo»;
+- «la guía SRQR» pasa a «la lista SRQR»;
+- enlace para volver a Protocolo y ética.
+
 ## Siguiente paso exacto
-Hito 3 · Protocolo y pilotaje (setting, protocolo, consentimiento editable, pilotaje, versiones; REQ-080 a REQ-082). Empezar por leer la sección del hito en `docs/spec.md` y los AC del hito 3 en `tests/acceptance.json`.
+Hito 4 · Sesión y datos (participantes, consentimiento, grabación o importación, marcas y notas, transcripción manual, importación VTT/SRT, adaptador local si es viable; REQ-090 a REQ-094). Empezar por leer la sección 9 de `docs/spec.md` y los AC del hito 4.
 
 ## Problemas abiertos
 - Audio sintético: falta un TTS local (ver D-008).
@@ -106,3 +131,8 @@ Hito 3 · Protocolo y pilotaje (setting, protocolo, consentimiento editable, pil
   - panel de ayuda al final de páginas largas en móvil;
   - «Guardar título» deshabilitado sin explicación;
   - celdas vacías en la matriz móvil;
+- Fallo nativo intermitente de Vite 8 en Windows (código 0xC0000409) durante `npm run screenshots`: tres veces en la primera ejecución con las páginas nuevas del hito 3, y ninguna en las 7 ejecuciones siguientes. El servidor de la app no registró errores. Si se repite, valorar `vite build` + `vite preview` para e2e.
+- Pendientes menores de ui-verifier (hito 3):
+  - los selectores de estado del expediente no tienen etiqueta visible;
+  - los textareas de protocolo no quedan a la misma altura en escritorio;
+  - el rótulo «#: 1» en la matriz móvil.

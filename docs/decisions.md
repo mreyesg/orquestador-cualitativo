@@ -86,3 +86,24 @@ Hasta ahora el criterio `ethics_access` no tenía fuente en la biblioteca (revis
 - **Hollomotz (2018)**, `10.1177/1468794117713810`: adaptar la entrevista para que sea accesible. Se estudió con personas con discapacidad intelectual, y su resumen lo indica.
 
 Ambas se verificaron en Crossref: autores, título, revista, año, volumen, número y páginas. Los resúmenes se redactaron a partir de los resúmenes publicados y quedan pendientes de contrastar con el texto completo (`verificationNote`). Se descartaron Guillemin y Gillam (2004), Allmark et al. (2009) y Elmir et al. (2011): son más generales o se refieren más al protocolo que a la formulación de preguntas. Guillemin y Gillam podría servir en el hito 3 (protocolo).
+
+## D-024 · Protocolo y plantillas como instrumentos versionados
+El protocolo con su setting y las plantillas de consentimiento y de manejo de datos se guardan en `instruments` / `instrument_versions`, con los tipos ya previstos en el esquema: `protocol`, `consent_template` y `data_management_template`. Cada guardado crea una versión inmutable (REQ-080, REQ-081), igual que la guía.
+- El protocolo se guarda como JSON validado con Zod (`ProtocolContent`): 14 aspectos de REQ-080 y una lista de artefactos de elicitación. Los aspectos vacíos no se guardan: «sin definir» es válido.
+- Las plantillas son texto libre.
+
+## D-025 · Marca de borrador obligatoria en las plantillas
+REQ-081 exige que las plantillas estén marcadas como borradores para revisión institucional. La marca se aplica en dos sitios:
+- en el texto: el servidor antepone `DRAFT_MARKER` si la persona la borró;
+- en la interfaz: un aviso fijo dice que la aplicación no concede aprobación ética ni decide exenciones.
+
+Las plantillas iniciales solo contienen estructura y marcadores `[completar]`, sin datos ni promesas de cumplimiento.
+
+## D-026 · Pilotaje y revisión de la guía
+Los registros de pilotaje (`pilot_records`, migración 003) son editables y cada cambio queda en la bitácora. La versión de guía pilotada queda fija al crear el registro. «Revisar la guía a partir de este pilotaje» crea una versión `pilot_revision` cuyo padre es la versión pilotada, y la vincula al registro.
+- Cada pilotaje genera como máximo una versión revisada (trigger `pilot_revision_once`); los cambios posteriores se hacen en el editor de la guía.
+- El diff se calcula en `src/shared/guide.ts` (`diffItems`, subsecuencia común más larga) y se consulta en el pilotaje y en Guía («Ver cambios respecto a la versión N»).
+- La observación «Respuestas escasas» pide describir la pregunta, no a la persona: no se infiere nada sobre participantes.
+
+## D-027 · Editor de preguntas reutilizable
+`ItemsForm` (en `GuideEditor.tsx`) es la lista editable de preguntas. La comparten el editor de la guía y la revisión desde el pilotaje, así que ambas tienen las mismas funciones: tipo, vínculos, minutos, evidencia y notas.
