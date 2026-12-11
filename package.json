@@ -10,7 +10,7 @@
     "dev": "concurrently -k -n server,client -c blue,green \"npm:dev:server\" \"npm:dev:client\"",
     "dev:server": "tsx watch src/server/index.ts",
     "dev:client": "vite",
-    "dev:e2e": "concurrently -k -n server,client -c blue,green \"tsx src/server/index.ts\" \"vite\"",
+    "dev:e2e": "concurrently -k -n server,client -c blue,green \"tsx src/server/index.ts\" \"vite --bypass-lock\"",
     "build": "vite build",
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "lint": "eslint .",

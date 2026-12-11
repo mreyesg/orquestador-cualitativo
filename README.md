@@ -24,7 +24,8 @@ npm run seed:demo    # proyecto sintético (contenido en el hito 7)
 ## Dónde se guardan los datos
 
 - Base de datos SQLite: `data/app.sqlite` (cambia la carpeta con `DATA_DIR`).
-- Archivos de cada proyecto: `data/projects/<projectId>/`.
+- Archivos de cada proyecto: `data/projects/<projectId>/`. El audio de las sesiones va en `data/projects/<projectId>/media/`.
+- Transcripciones y sus versiones: en la base SQLite.
 - Nada se envía a servicios externos por defecto. El servidor escucha solo en `127.0.0.1`.
 
 Más detalle en `docs/architecture.md`. El estado del desarrollo está en `docs/progress.md`.

@@ -8,6 +8,8 @@ import type { DossierFieldKey, EntryPoint, FieldStatus, HelpLevel } from '../sha
 import { CartridgeSummary } from '../shared/cartridge.ts';
 import type { GuideItemInput } from '../shared/guide.ts';
 import type { PertinenceAnswers } from '../shared/pertinence.ts';
+import { MediaDto, ParticipantDto, SessionDto, SessionSummaryDto, type ConsentInput, type MarkerInput, type MediaUploadInput, type ParticipantInput, type SessionAction, type SessionInput, type SessionPatch } from '../shared/session.ts';
+import { ProviderDto, TranscriptDto, TranscriptSummaryDto, type CorrectionInput, type ImportTranscriptInput, type LocalTranscriptInput, type ManualTranscriptInput } from '../shared/transcript.ts';
 
 async function request<T extends z.ZodType>(schema: T, method: string, url: string, body?: unknown): Promise<z.infer<T>> {
   const res = await fetch(url, {
@@ -68,4 +70,26 @@ export const api = {
   updatePilot: (id: string, pid: string, patch: PilotPatch) => request(PilotDto, 'PATCH', `/api/projects/${id}/pilots/${pid}`, patch),
   pilotRevision: (id: string, pid: string, items: GuideItemInput[], changeReason: string) =>
     request(z.object({ pilot: PilotDto, version: GuideVersionDto }), 'POST', `/api/projects/${id}/pilots/${pid}/revision`, { items, changeReason }),
+  participants: (id: string) => request(z.array(ParticipantDto), 'GET', `/api/projects/${id}/participants`),
+  createParticipant: (id: string, body: ParticipantInput) => request(ParticipantDto, 'POST', `/api/projects/${id}/participants`, body),
+  recordConsent: (id: string, pid: string, body: ConsentInput) => request(ParticipantDto, 'POST', `/api/projects/${id}/participants/${pid}/consent`, body),
+  sessions: (id: string) => request(z.array(SessionSummaryDto), 'GET', `/api/projects/${id}/sessions`),
+  createSession: (id: string, body: SessionInput) => request(SessionDto, 'POST', `/api/projects/${id}/sessions`, body),
+  session: (id: string, sid: string) => request(SessionDto, 'GET', `/api/projects/${id}/sessions/${sid}`),
+  updateSession: (id: string, sid: string, patch: SessionPatch) => request(SessionDto, 'PATCH', `/api/projects/${id}/sessions/${sid}`, patch),
+  sessionAction: (id: string, sid: string, action: SessionAction) => request(SessionDto, 'POST', `/api/projects/${id}/sessions/${sid}/actions`, { action }),
+  addMarker: (id: string, sid: string, body: MarkerInput) => request(SessionDto, 'POST', `/api/projects/${id}/sessions/${sid}/markers`, body),
+  closeSession: (id: string, sid: string) => request(SessionDto, 'POST', `/api/projects/${id}/sessions/${sid}/close`, {}),
+  confirmSummary: (id: string, sid: string, summary: string) => request(SessionDto, 'POST', `/api/projects/${id}/sessions/${sid}/summary`, { summary }),
+  addMedia: (id: string, sid: string, body: MediaUploadInput) => request(SessionDto, 'POST', `/api/projects/${id}/sessions/${sid}/media`, body),
+  media: (id: string) => request(z.array(MediaDto), 'GET', `/api/projects/${id}/media`),
+  mediaUrl: (id: string, mid: string) => `/api/projects/${id}/media/${mid}`,
+  providers: () => request(z.array(ProviderDto), 'GET', '/api/transcription/providers'),
+  transcripts: (id: string) => request(z.array(TranscriptSummaryDto), 'GET', `/api/projects/${id}/transcripts`),
+  transcript: (id: string, tid: string, versionId?: string) =>
+    request(TranscriptDto, 'GET', `/api/projects/${id}/transcripts/${tid}${versionId ? `?version=${versionId}` : ''}`),
+  createManualTranscript: (id: string, body: ManualTranscriptInput) => request(TranscriptDto, 'POST', `/api/projects/${id}/transcripts`, body),
+  importTranscript: (id: string, body: ImportTranscriptInput) => request(TranscriptDto, 'POST', `/api/projects/${id}/transcripts/import`, body),
+  localTranscript: (id: string, body: LocalTranscriptInput) => request(TranscriptDto, 'POST', `/api/projects/${id}/transcripts/local`, body),
+  correctTranscript: (id: string, tid: string, body: CorrectionInput) => request(TranscriptDto, 'POST', `/api/projects/${id}/transcripts/${tid}/versions`, body),
 };

@@ -21,6 +21,10 @@ import { GuideMatrix } from './guide/GuideMatrix.tsx';
 import { ProtocolSetting } from './protocol/ProtocolSetting.tsx';
 import { TemplateEditor } from './protocol/TemplateEditor.tsx';
 import { Pilot } from './protocol/Pilot.tsx';
+import { SessionsOverview } from './sessions/SessionsOverview.tsx';
+import { SessionWorkspace } from './sessions/SessionWorkspace.tsx';
+import { DataOverview } from './data/DataOverview.tsx';
+import { TranscriptView } from './data/TranscriptView.tsx';
 
 const SECTION_FIELDS: Record<PageKey, DossierFieldKey[]> = {
   inicio: [],
@@ -33,7 +37,7 @@ const SECTION_FIELDS: Record<PageKey, DossierFieldKey[]> = {
   informe: [],
 };
 
-export function ProjectPage({ projectId, section, sub, onChanged }: { projectId: string; section: PageKey; sub: string | null; onChanged: () => Promise<void> }) {
+export function ProjectPage({ projectId, section, sub, itemId, onChanged }: { projectId: string; section: PageKey; sub: string | null; itemId: string | null; onChanged: () => Promise<void> }) {
   const [project, setProject] = useState<ProjectDetail | null>(null);
   const [audit, setAudit] = useState<AuditEventDto[] | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -93,6 +97,8 @@ export function ProjectPage({ projectId, section, sub, onChanged }: { projectId:
       {section === 'protocolo' && sub === 'consentimiento' && <TemplateEditor project={project} kind="consent_template" after={after} />}
       {section === 'protocolo' && sub === 'manejo' && <TemplateEditor project={project} kind="data_management_template" after={after} />}
       {section === 'protocolo' && sub === 'pilotaje' && <Pilot project={project} after={after} />}
+      {section === 'sesiones' && sub === 'sesion' && itemId && <SessionWorkspace key={itemId} project={project} sessionId={itemId} after={after} />}
+      {section === 'datos' && sub === 'transcripcion' && itemId && <TranscriptView key={itemId} project={project} transcriptId={itemId} after={after} />}
       {section !== 'inicio' && section !== 'guia' && sub === null && <SectionBody project={project} section={section} audit={audit} after={after} onChanged={onChanged} />}
     </>
   );
@@ -137,6 +143,10 @@ function SectionBody({ project, section, audit, after, onChanged }: { project: P
           </ul>
         </section>
       )}
+      {section === 'sesiones' && project.counts.participants === 0 && <p className="hint">{s.sesiones.emptyExplain}</p>}
+      {section === 'sesiones' && <SessionsOverview project={project} after={after} />}
+      {section === 'datos' && project.counts.transcripts === 0 && <p className="hint">{s.datos.emptyExplain}</p>}
+      {section === 'datos' && <DataOverview project={project} after={after} />}
       {section === 'analisis' && (
         <section aria-labelledby="strategy-heading">
           <h2 id="strategy-heading">{s.analisis.strategyHeading}</h2>
@@ -181,8 +191,6 @@ function SectionBody({ project, section, audit, after, onChanged }: { project: P
         </>
       )}
 
-      {section === 'sesiones' && project.counts.participants === 0 && <EmptyState text={s.sesiones.participantsEmpty} explain={s.sesiones.emptyExplain} />}
-      {section === 'datos' && project.counts.transcripts === 0 && <EmptyState text={s.datos.transcriptsEmpty} explain={s.datos.emptyExplain} />}
       {section === 'analisis' && project.counts.codes + project.counts.categories === 0 && <EmptyState text={s.analisis.empty} explain={s.analisis.emptyExplain} />}
 
       {section === 'informe' && (

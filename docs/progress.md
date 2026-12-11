@@ -117,8 +117,44 @@ Al rehacer las pruebas apareció un error real: el formulario del expediente se 
 - «la guía SRQR» pasa a «la lista SRQR»;
 - enlace para volver a Protocolo y ética.
 
+## Hito 4 · Sesión y datos — cerrado (2026-12-11)
+
+**Hecho**
+- Participantes solo con seudónimo. Si la entrada tiene forma de nombre completo, se pide confirmar que es un seudónimo; en el proyecto de demostración se rechaza (REQ-091, D-028).
+- Historial de consentimiento y permiso de grabación de solo anexado, que puede vincularse a una versión de la plantilla de consentimiento.
+- Espacio de sesión (REQ-090, D-029):
+  - guía con progreso (preguntas marcadas como abordadas);
+  - grabación con MediaRecorder o importación de audio;
+  - marcas temporales, notas, preguntas adicionales e incidencias;
+  - contexto, pausa y reanudación con cronómetro;
+  - cierre con un borrador de resumen pendiente que la persona confirma.
+  Sin consentimiento confirmado y permiso de grabación concedido, la interfaz deshabilita la grabación y el servidor rechaza el audio.
+- Audio en `data/projects/<id>/media/`, servido con rangos para saltar a cada marca.
+- Transcripciones (REQ-092 a REQ-094, D-030, D-031):
+  - manual;
+  - importación .txt, .md, .vtt y .srt con marcas temporales y hablantes;
+  - Whisper local detectado en tiempo de ejecución (aquí no está instalado y la interfaz lo dice);
+  - proveedor remoto desactivado.
+  Cada corrección es una versión nueva con motivo, y una corrección sobre una versión antigua se rechaza.
+- Bitácora para todas las acciones nuevas. Cartucho v0.4.0. Migración 004.
+
+**Verificación de cierre:** typecheck ✔, lint ✔, test ✔ (133 pruebas), e2e ✔ (24 pruebas, escritorio y móvil; con micrófono falso de Chromium), screenshots ✔ (54 capturas revisadas), `acceptance --through 4` ✔ (AC-040 a AC-044 en passing).
+
+**Errores reales encontrados al cerrar**
+- La barra de estado fija de la sesión tapaba controles en móvil: ahora queda en su sitio.
+- Las casillas de la guía no reflejaban el clic hasta recibir la respuesta del servidor: ahora la actualización es optimista y se resincroniza si falla.
+- Enlace de sesión con nombre accesible distinto del texto visible (axe): corregido.
+- e2e no arrancaba con `npm run dev` abierto (bloqueo de Vite 8): `--bypass-lock` en `dev:e2e` (D-032).
+
+**Revisión de ui-verifier:** sin bloqueos. Corregido:
+- tras cerrar, la guía queda bloqueada y el aviso aclara que solo se puede importar audio;
+- el audio de la sesión se preselecciona al transcribir;
+- «Guía v2» en la lista de sesiones;
+- las sesiones existentes aparecen antes del formulario;
+- sangría del enlace de versiones.
+
 ## Siguiente paso exacto
-Hito 4 · Sesión y datos (participantes, consentimiento, grabación o importación, marcas y notas, transcripción manual, importación VTT/SRT, adaptador local si es viable; REQ-090 a REQ-094). Empezar por leer la sección 9 de `docs/spec.md` y los AC del hito 4.
+Hito 5 · Análisis (codificación, categorías, memos, sugerencias de IA revisables, matriz Framework, casos negativos; REQ-100 a REQ-108 y REQ-110 a REQ-114). Empezar por leer la sección 10 de `docs/spec.md` y los AC del hito 5. Al cerrar, usar methodology-reviewer y ui-verifier.
 
 ## Problemas abiertos
 - Audio sintético: falta un TTS local (ver D-008).
@@ -136,3 +172,9 @@ Hito 4 · Sesión y datos (participantes, consentimiento, grabación o importaci
   - los selectores de estado del expediente no tienen etiqueta visible;
   - los textareas de protocolo no quedan a la misma altura en escritorio;
   - el rótulo «#: 1» en la matriz móvil.
+- Pendientes menores de ui-verifier (hito 4):
+  - botones deshabilitados sin pista hasta escribir texto (añadir nota, guardar transcripción…);
+  - el bloque «Expediente» alarga la página de Sesiones en móvil;
+  - no se puede vincular un audio a una transcripción ya creada;
+  - en las capturas el reloj marca 00:00 porque la secuencia dura menos de un segundo (AC-041 comprueba que avanza).
+- Whisper local: la ruta real (faster-whisper o whisper.cpp) no se ha ejecutado en este equipo; instalarlo requiere decisión de la persona usuaria (D-031).

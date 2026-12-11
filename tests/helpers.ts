@@ -5,12 +5,13 @@ import { buildApp } from '../src/server/app.ts';
 import type { CartridgeRegistry } from '../src/server/cartridges/registry.ts';
 import { openDatabase } from '../src/server/db/index.ts';
 import { LocalStorageAdapter } from '../src/server/storage/index.ts';
+import type { TranscriptionProviders } from '../src/server/transcription/index.ts';
 
 /** App con base en memoria y carpeta de datos temporal propia de la prueba. */
-export function makeTestApp(registry?: CartridgeRegistry) {
+export function makeTestApp(registry?: CartridgeRegistry, transcription?: TranscriptionProviders) {
   const dataDir = mkdtempSync(join(tmpdir(), 'orq-test-'));
   const db = openDatabase(':memory:');
-  const app = buildApp({ db, storage: new LocalStorageAdapter(dataDir), ...(registry ? { registry } : {}) });
+  const app = buildApp({ db, storage: new LocalStorageAdapter(dataDir), ...(registry ? { registry } : {}), ...(transcription ? { transcription } : {}) });
   return {
     app,
     db,

@@ -22,6 +22,7 @@ En desarrollo, `npm run dev` arranca dos procesos: Fastify en `127.0.0.1:3001` y
 
 - Base de datos: `data/app.sqlite` (o `$DATA_DIR/app.sqlite`).
 - Archivos de cada proyecto (audio, importaciones, exportaciones): `data/projects/<projectId>/`. Las rutas se resuelven solo dentro de esa carpeta (REQ-132, hito 1).
+- Audio de las sesiones: `data/projects/<projectId>/media/<mediaId>.<ext>` (hito 4). Las transcripciones y sus versiones viven en SQLite (`transcripts`, `transcript_versions`, `transcript_segments`).
 - `data/` está excluida de git. Nada se envía a servicios externos por defecto.
 
 ## Modelo de datos
@@ -35,7 +36,7 @@ Migraciones en `src/server/db/migrations/NNN_*.sql`, aplicadas en orden al abrir
   - `instrument_versions` y `transcript_segments` no admiten actualización del contenido: los cambios crean versiones nuevas.
   - `ai_suggestions` exige que el estado `suggested` vaya sin fecha de decisión y que cualquier otro estado la tenga.
 
-## API (hitos 1 a 3)
+## API (hitos 1 a 4)
 
 Todas las entradas se validan con Zod (`src/shared/api.ts`, REQ-131). Errores: 400 validación o ruta insegura, 404 no existe, 409 confirmación incorrecta.
 
@@ -64,6 +65,22 @@ Todas las entradas se validan con Zod (`src/shared/api.ts`, REQ-131). Errores: 4
 | `GET/POST /api/projects/:id/pilots` | Registros de pilotaje |
 | `PATCH /api/projects/:id/pilots/:pilotId` | Editar observaciones de un pilotaje |
 | `POST /api/projects/:id/pilots/:pilotId/revision` | Versión nueva de la guía (`pilot_revision`) a partir del pilotaje |
+| `GET/POST /api/projects/:id/participants` | Participantes con seudónimo (aviso o rechazo ante forma de nombre completo) |
+| `POST /api/projects/:id/participants/:participantId/consent` | Registro de consentimiento y permiso de grabación (historial de solo anexado) |
+| `GET/POST /api/projects/:id/sessions` | Sesiones |
+| `GET/PATCH /api/projects/:id/sessions/:sessionId` | Sesión con marcas y audio; contexto, incidencias y preguntas abordadas |
+| `POST /api/projects/:id/sessions/:sessionId/actions` | `start`, `pause`, `resume` |
+| `POST /api/projects/:id/sessions/:sessionId/markers` | Marca, nota, pregunta formulada o incidencia con su tiempo |
+| `POST /api/projects/:id/sessions/:sessionId/close` | Cerrar con borrador de resumen pendiente |
+| `POST /api/projects/:id/sessions/:sessionId/summary` | Confirmar el resumen |
+| `POST /api/projects/:id/sessions/:sessionId/media` | Audio grabado o importado (base64); 409 sin consentimiento y permiso |
+| `GET /api/projects/:id/media[/:mediaId]` | Lista de audios; un audio con soporte de rangos |
+| `GET /api/transcription/providers` | Estado de `manual`, `local_whisper` y `remote` |
+| `GET/POST /api/projects/:id/transcripts` | Lista; transcripción manual |
+| `POST /api/projects/:id/transcripts/import` | Importar `.txt`, `.md`, `.vtt` o `.srt` |
+| `POST /api/projects/:id/transcripts/local` | Transcribir un audio con Whisper local (409 si no está disponible) |
+| `GET /api/projects/:id/transcripts/:transcriptId[?version=]` | Transcripción con los segmentos de una versión |
+| `POST /api/projects/:id/transcripts/:transcriptId/versions` | Corrección: versión nueva (409 si la base ya no es la última) |
 
 ## Cartuchos (hito 1)
 

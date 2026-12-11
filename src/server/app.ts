@@ -13,15 +13,18 @@ import { ValidationError } from './routes/validation.ts';
 import { projectRoutes } from './routes/projects.ts';
 import { designRoutes } from './routes/design.ts';
 import { protocolRoutes } from './routes/protocol.ts';
+import { sessionRoutes } from './routes/sessions.ts';
+import { createProviders, type TranscriptionProviders } from './transcription/index.ts';
 
 export interface AppDeps {
   db: Db;
   storage: StorageAdapter;
   registry?: CartridgeRegistry;
+  transcription?: TranscriptionProviders;
   logger?: boolean;
 }
 
-export function buildApp({ db, storage, registry = createProductionRegistry(), logger = false }: AppDeps): FastifyInstance {
+export function buildApp({ db, storage, registry = createProductionRegistry(), transcription = createProviders(), logger = false }: AppDeps): FastifyInstance {
   const app = Fastify({ logger });
 
   app.setErrorHandler((err, _req, reply) => {
@@ -45,5 +48,6 @@ export function buildApp({ db, storage, registry = createProductionRegistry(), l
   projectRoutes(app, db, storage);
   designRoutes(app, db);
   protocolRoutes(app, db);
+  sessionRoutes(app, db, storage, transcription);
   return app;
 }

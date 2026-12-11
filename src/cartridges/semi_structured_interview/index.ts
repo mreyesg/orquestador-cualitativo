@@ -17,10 +17,10 @@ export const semiStructuredInterview: Cartridge = {
   manifest: {
     id: 'semi_structured_interview',
     name: 'Entrevista semiestructurada',
-    version: '0.3.0',
+    version: '0.4.0',
     family: 'collection',
     purpose: 'Apoyar a la persona investigadora en el diseño, la conducción y el análisis de entrevistas semiestructuradas que ella misma conduce.',
-    methodologyRefs: ['kallio2016', 'castillo2016', 'gale2013', 'tong2007', 'obrien2014'],
+    methodologyRefs: ['kallio2016', 'castillo2016', 'gale2013', 'tong2007', 'obrien2014', 'dempsey2016'],
     inputRequirements: INPUTS,
     entryPoints: [
       { id: 'from_scratch', minimalFields: ['problem', 'purpose', 'population'], needsResearchQuestions: true, landing: 'diseno/pertinencia' },
@@ -48,6 +48,11 @@ export const semiStructuredInterview: Cartridge = {
       { id: 'protocol.templates', description: 'Plantillas editables de consentimiento y manejo de datos, siempre marcadas como borrador para revisión institucional.', requiresHumanApproval: true },
       { id: 'pilot.record', description: 'Registra observaciones del pilotaje de la guía.', requiresHumanApproval: true },
       { id: 'pilot.revise', description: 'Crea una versión nueva de la guía a partir del pilotaje, con diff consultable.', requiresHumanApproval: true },
+      { id: 'session.participants', description: 'Registra participantes solo con seudónimo y el historial de su consentimiento y permiso de grabación.', requiresHumanApproval: true },
+      { id: 'session.conduct', description: 'Espacio de sesión: guía y progreso, marcas, notas, preguntas formuladas, incidencias, pausa y cierre con resumen pendiente de revisión.', requiresHumanApproval: true },
+      { id: 'session.media', description: 'Graba o importa audio solo con consentimiento y permiso de grabación confirmados; se guarda en el equipo.', requiresHumanApproval: true },
+      { id: 'transcript.create', description: 'Transcripción manual, importación .txt/.md/.vtt/.srt o transcripción local si está disponible.', requiresHumanApproval: true },
+      { id: 'transcript.correct', description: 'Cada corrección de una transcripción crea una versión nueva; las anteriores se conservan.', requiresHumanApproval: true },
     ],
     validationRules: [
       { id: 'guide.items_linked', description: 'Cada pregunta de entrevista debería vincularse con una pregunta u objetivo de investigación.' },
@@ -55,6 +60,8 @@ export const semiStructuredInterview: Cartridge = {
     humanApprovalPoints: [
       { id: 'guide.change', description: 'Aceptar, editar o rechazar cada cambio propuesto a la guía.' },
       { id: 'pilot.revision', description: 'Decidir qué cambios del pilotaje pasan a una versión nueva de la guía.' },
+      { id: 'session.summary', description: 'Revisar y confirmar el resumen de cada sesión.' },
+      { id: 'transcript.review', description: 'Revisar y corregir toda transcripción, en especial la automática.' },
       { id: 'institutional.review', description: 'Las plantillas de consentimiento y manejo de datos requieren revisión institucional.' },
       { id: 'ai.suggestion', description: 'Aceptar, modificar o rechazar cada sugerencia de IA.' },
       { id: 'participant.question', description: 'Toda pregunta a participantes la formula la persona investigadora.' },
@@ -86,6 +93,11 @@ export const semiStructuredInterview: Cartridge = {
     'protocol.templates': () => ({ handledBy: 'POST /api/projects/:id/templates/:kind' }),
     'pilot.record': () => ({ handledBy: 'POST /api/projects/:id/pilots' }),
     'pilot.revise': () => ({ handledBy: 'POST /api/projects/:id/pilots/:pilotId/revision' }),
+    'session.participants': () => ({ handledBy: 'POST /api/projects/:id/participants' }),
+    'session.conduct': () => ({ handledBy: 'POST /api/projects/:id/sessions' }),
+    'session.media': () => ({ handledBy: 'POST /api/projects/:id/sessions/:sessionId/media' }),
+    'transcript.create': () => ({ handledBy: 'POST /api/projects/:id/transcripts' }),
+    'transcript.correct': () => ({ handledBy: 'POST /api/projects/:id/transcripts/:transcriptId/versions' }),
     'context.missing_inputs': (ctx) =>
       INPUTS.filter(({ field }) => {
         const { status } = ctx.readField(field);

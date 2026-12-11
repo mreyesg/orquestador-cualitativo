@@ -1,5 +1,6 @@
 import { es } from '../../i18n/es.ts';
 import type { AuditEventDto } from '../../shared/api.ts';
+import { formatClock } from '../../shared/session.ts';
 
 const fmt = (iso: string) => new Date(iso).toLocaleString('es', { dateStyle: 'short', timeStyle: 'medium' });
 
@@ -38,6 +39,18 @@ function detail(e: AuditEventDto): string {
       return String(d.label);
     case 'pilot.revision_created':
       return `${String(d.label)} · v${Number(d.baseVersionNumber)} → v${Number(d.newVersionNumber)}`;
+    case 'consent.recorded': {
+      const S = es.sessions;
+      return `${String(d.pseudonym)} · ${S.consentSummary(S.consentStatuses[d.consentStatus as keyof typeof S.consentStatuses], S.recordingStatuses[d.recordingPermission as keyof typeof S.recordingStatuses])}`;
+    }
+    case 'session.marker_added':
+      return `${String(d.pseudonym)} · ${es.session.kinds[d.kind as keyof typeof es.session.kinds]} · ${formatClock(Number(d.timeMs))}`;
+    case 'transcript.imported':
+      return String(d.filename);
+    case 'transcript.transcribed_local':
+      return String(d.engine);
+    case 'transcript.corrected':
+      return `v${Number(d.fromVersion)} → v${Number(d.toVersion)} · ${String(d.reason)}`;
     case 'pertinence.assessed':
     case 'pertinence.followed':
     case 'pertinence.proceeded_against': {
@@ -45,6 +58,7 @@ function detail(e: AuditEventDto): string {
       return typeof d.justification === 'string' && d.justification ? `${r} · ${d.justification}` : r;
     }
   }
+  if (typeof d.pseudonym === 'string') return d.pseudonym;
   if (typeof d.text === 'string') return d.text;
   if (typeof d.title === 'string') return d.title;
   if (d.title && typeof d.title === 'object') {

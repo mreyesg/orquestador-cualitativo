@@ -8,6 +8,8 @@ export interface StorageAdapter {
   read(projectId: string, relPath: string): Promise<Buffer>;
   remove(projectId: string, relPath: string): Promise<void>;
   removeProject(projectId: string): Promise<void>;
+  /** Ruta absoluta validada, para herramientas locales que leen el archivo (p. ej. transcripción local). */
+  absolutePath(projectId: string, relPath: string): string;
 }
 
 export class LocalStorageAdapter implements StorageAdapter {
@@ -25,6 +27,10 @@ export class LocalStorageAdapter implements StorageAdapter {
 
   async remove(projectId: string, relPath: string) {
     await rm(resolveProjectPath(this.dataDir, projectId, relPath), { force: true });
+  }
+
+  absolutePath(projectId: string, relPath: string) {
+    return resolveProjectPath(this.dataDir, projectId, relPath);
   }
 
   async removeProject(projectId: string) {

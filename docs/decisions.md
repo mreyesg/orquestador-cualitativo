@@ -107,3 +107,38 @@ Los registros de pilotaje (`pilot_records`, migración 003) son editables y cada
 
 ## D-027 · Editor de preguntas reutilizable
 `ItemsForm` (en `GuideEditor.tsx`) es la lista editable de preguntas. La comparten el editor de la guía y la revisión desde el pilotaje, así que ambas tienen las mismas funciones: tipo, vínculos, minutos, evidencia y notas.
+
+## D-028 · Participantes y consentimiento
+Los participantes solo tienen seudónimo; la identidad real no se guarda (REQ-130). REQ-091 se aplica con `looksLikeFullName` (`src/shared/session.ts`): dos o más palabras con mayúscula inicial y solo letras, salvo palabras habituales en seudónimos como «Participante». Es una heurística conservadora y puede fallar en ambos sentidos.
+- En el proyecto de demostración (`projects.is_demo`, migración 004) esas entradas se rechazan.
+- En los demás proyectos se exige confirmar que es un seudónimo.
+
+El consentimiento es un historial de solo anexado (`consent_records`, trigger `consent_records_append_only`): el estado vigente es el registro más reciente. La aplicación registra lo que ocurrió fuera de ella; no obtiene ni valida consentimientos.
+
+## D-029 · Sesión, cronómetro y grabación
+- La sesión pasa por `planned → in_progress ⇄ paused → closed`. El servidor guarda el tiempo acumulado (`elapsed_ms`) y desde cuándo corre (`running_since`); las marcas guardan el tiempo de sesión que envía el cliente.
+- La grabación usa MediaRecorder en el navegador y se sube al detenerla o al cerrar la sesión. Pausar la sesión pausa también la grabación.
+- REQ-090 se aplica en dos capas: la interfaz deshabilita «Grabar» e «Importar audio» y explica por qué, y el servidor rechaza con 409 cualquier audio de una sesión cuyo participante no tenga consentimiento confirmado y permiso de grabación concedido.
+- Al cerrar, la aplicación genera un borrador de resumen con lo registrado (no es IA ni interpreta) y lo deja pendiente hasta que la persona lo confirma.
+- El progreso de la guía son las preguntas que la persona marca como abordadas; la guía es un apoyo y no fija el orden.
+- e2e usa el micrófono falso de Chromium (`--use-fake-device-for-media-stream`); no hay audio humano.
+
+## D-030 · Transcripciones versionadas
+Cada transcripción tiene versiones inmutables (`transcript_versions`, trigger nuevo; los segmentos ya eran inmutables desde 001). Una corrección crea una versión `correction` con padre y motivo obligatorio. Si la versión de partida ya no es la última, se rechaza con 409, para que nunca se pisen cambios en silencio (REQ-093).
+- Importación (REQ-094) en `src/shared/transcript.ts`:
+  - VTT con etiquetas de voz `<v Nombre>` o prefijo «Nombre:»;
+  - SRT;
+  - texto plano o Markdown con «[mm:ss] Hablante: texto» opcional.
+  Los bloques sin marca válida se ignoran y se avisa.
+- La transcripción manual usa el mismo formato de texto plano.
+- La vista enlaza cada marca temporal con el audio, si lo hay.
+- La corrección edita hablantes y texto; los tiempos se conservan.
+
+## D-031 · Proveedores de transcripción
+`TranscriptionProvider` (`src/server/transcription/`):
+- **`manual`**: siempre disponible.
+- **`local_whisper`**: se detecta en tiempo de ejecución, primero `python -c "import faster_whisper"` y si no `WHISPER_CPP_BIN` (con `WHISPER_CPP_MODEL`); `LOCAL_WHISPER=off` lo desactiva. En este equipo no está instalado, así que la interfaz informa «No disponible» y ofrece el flujo manual (AC-044). El adaptador se probó con un ejecutor simulado; la ruta real no se ha ejecutado aquí. Instalar faster-whisper y descargar su modelo (`WHISPER_MODEL`, por defecto `small`) queda pendiente de decisión de la persona usuaria.
+- **`remote`**: solo el esqueleto, siempre desactivado; el prototipo no envía audio fuera del equipo.
+
+## D-032 · e2e con la app abierta
+Vite 8 impide un segundo servidor de desarrollo del mismo proyecto. `dev:e2e` usa `vite --bypass-lock`, porque e2e usa puertos y una carpeta de datos propios (5273/3101 y una carpeta temporal), así que las pruebas pueden correr mientras la persona usa `npm run dev`.

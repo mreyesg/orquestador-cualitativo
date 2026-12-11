@@ -100,7 +100,7 @@ export function App() {
           {route.name === 'dashboard' ? (
             <Dashboard projects={projects} onChanged={refresh} />
           ) : (
-            <ProjectPage key={route.projectId} projectId={route.projectId} section={route.section} sub={route.sub} onChanged={refresh} />
+            <ProjectPage key={route.projectId} projectId={route.projectId} section={route.section} sub={route.sub} itemId={route.itemId} onChanged={refresh} />
           )}
         </main>
         {helpOpen && <HelpPanel helpKey={helpKey} onClose={() => toggleHelp(false)} />}

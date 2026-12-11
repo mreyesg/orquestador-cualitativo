@@ -107,6 +107,58 @@ test('capturas de las pantallas principales', async ({ page }, info) => {
   await expect(card.locator('.version-diff')).toBeVisible();
   await shot(page, p, '08c-protocolo-pilotaje');
 
+  // Sesión y datos (hito 4).
+  const S = es.sessions;
+  const W = es.session;
+  await page.goto(`/#/p/${id}/sesiones`);
+  await page.getByLabel(S.pseudonym, { exact: true }).fill('Ana Rivera');
+  await expect(page.getByText(S.fullNameWarning)).toBeVisible();
+  await shot(page, p, '08d-sesiones-aviso-nombre');
+  await page.getByLabel(S.pseudonym, { exact: true }).fill('P03');
+  await page.getByRole('button', { name: S.add }).click();
+  const participant = page.getByTestId('participant').filter({ hasText: 'P03' });
+  await participant.getByText(S.editConsent('P03')).click();
+  await participant.getByLabel(S.consentStatus, { exact: true }).selectOption('confirmed');
+  await participant.getByLabel(S.recordingPermission, { exact: true }).selectOption('granted');
+  await participant.getByRole('button', { name: S.saveConsent }).click();
+  await expect(participant.getByTestId('consent-summary')).toHaveText(S.consentSummary(S.consentStatuses.confirmed, S.recordingStatuses.granted));
+  await shot(page, p, '08e-sesiones');
+
+  await page.getByRole('button', { name: S.createSession }).click();
+  await expect(page.getByRole('heading', { level: 1, name: W.heading('P03') })).toBeVisible();
+  await page.getByRole('button', { name: W.start }).click();
+  await page.getByRole('button', { name: W.record, exact: true }).click();
+  await expect(page.getByTestId('rec-state')).toHaveText(W.recording);
+  await page.getByRole('button', { name: W.addMarker }).click();
+  await page.getByLabel(W.noteLabel, { exact: true }).fill('Muestra el teléfono para explicar el trámite');
+  await page.getByRole('button', { name: W.addNote }).click();
+  await page.getByLabel(W.questionLabel, { exact: true }).fill('¿Quién le ayudó la primera vez?');
+  await page.getByRole('button', { name: W.addQuestion }).click();
+  await page.getByLabel(W.covered(1)).click();
+  await expect(page.getByTestId('markers').locator('li')).toHaveCount(3);
+  await shot(page, p, '08f-sesion-en-curso');
+  await page.getByRole('button', { name: W.close }).click();
+  await expect(page.getByTestId('summary-status')).toHaveText(W.summaryPending);
+  await shot(page, p, '08g-sesion-cerrada');
+
+  const T = es.transcripts;
+  await page.goto(`/#/p/${id}/datos`);
+  await expect(page.getByTestId('providers')).toBeVisible();
+  await shot(page, p, '08h-datos');
+  const vtt = [
+    'WEBVTT', '',
+    '00:00:01.000 --> 00:00:04.000', '<v Investigadora>¿Cómo empezó a usar la banca en línea?', '',
+    '00:00:04.500 --> 00:00:09.000', '<v P03>Hace dos anos, con ayuda de mi hija. Al principio me daba miedo equivocarme.', '',
+  ].join('\n');
+  await page.getByLabel(T.importLabel).setInputFiles({ name: 'entrevista-p03.vtt', mimeType: 'text/vtt', buffer: Buffer.from(vtt) });
+  await expect(page.getByRole('heading', { level: 1, name: T.view.heading('P03') })).toBeVisible();
+  await page.getByText(T.view.correctHeading).click();
+  await page.getByLabel(T.view.segmentText(2)).fill('Hace dos años, con ayuda de mi hija. Al principio me daba miedo equivocarme.');
+  await page.getByLabel(T.view.reason).fill('Ortografía');
+  await page.getByRole('button', { name: T.view.saveCorrection }).click();
+  await expect(page.getByRole('status')).toHaveText(T.view.saved(2));
+  await shot(page, p, '08i-transcripcion');
+
   for (const section of ['guia', 'protocolo', 'sesiones', 'datos', 'analisis', 'informe'] as const) {
     await nav(page).getByRole('link', { name: es.nav.sections[section], exact: true }).click();
     await expect(page.getByRole('heading', { level: 1, name: es.sections[section].heading })).toBeVisible();
