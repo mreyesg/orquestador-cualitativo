@@ -1,0 +1,477 @@
+{
+  "_schema": {
+    "id": "AC-xxx estable",
+    "milestone": "hito 0 a 7",
+    "description": "criterio observable",
+    "type": "unit | integration | e2e | manual",
+    "requirements": "IDs de docs/spec.md",
+    "test": "ruta y nombre de la prueba que lo verifica (completar al implementar)",
+    "status": "pending | passing | failing | skipped",
+    "skip_reason": "obligatorio si status es skipped; registrar también en docs/decisions.md",
+    "last_verified": "fecha ISO de la última ejecución"
+  },
+  "_rules": "npm run acceptance ejecuta las pruebas referenciadas y actualiza status. No borres ni debilites entradas; agrega nuevas si descubres requisitos implícitos.",
+  "tests": [
+    {
+      "id": "AC-001",
+      "milestone": 0,
+      "description": "Los scripts typecheck, lint, test, e2e, screenshots y acceptance existen y terminan con código 0 en un proyecto vacío",
+      "type": "integration",
+      "requirements": [],
+      "test": "tests/integration/scripts.test.ts",
+      "status": "passing",
+      "skip_reason": "",
+      "last_verified": "2026-12-11T01:13:42.821Z"
+    },
+    {
+      "id": "AC-010",
+      "milestone": 1,
+      "description": "El registro carga un cartucho ficticio válido desde tests/fixtures y rechaza uno inválido con error legible",
+      "type": "unit",
+      "requirements": [
+        "REQ-020",
+        "REQ-021",
+        "REQ-022"
+      ],
+      "test": "",
+      "status": "pending",
+      "skip_reason": "",
+      "last_verified": ""
+    },
+    {
+      "id": "AC-011",
+      "milestone": 1,
+      "description": "El cartucho ficticio lee y escribe en el expediente a través del contrato y no aparece en la interfaz",
+      "type": "integration",
+      "requirements": [
+        "REQ-022",
+        "REQ-003"
+      ],
+      "test": "",
+      "status": "pending",
+      "skip_reason": "",
+      "last_verified": ""
+    },
+    {
+      "id": "AC-012",
+      "milestone": 1,
+      "description": "Cada campo escalar del expediente admite unknown, not_applicable, pending y confirmed, y el indicador de estado se calcula sin bloquear",
+      "type": "unit",
+      "requirements": [
+        "REQ-031",
+        "REQ-032"
+      ],
+      "test": "",
+      "status": "pending",
+      "skip_reason": "",
+      "last_verified": ""
+    },
+    {
+      "id": "AC-013",
+      "milestone": 1,
+      "description": "Crear, editar y borrar (con confirmación por título) un proyecto genera eventos en la bitácora",
+      "type": "e2e",
+      "requirements": [
+        "REQ-030",
+        "REQ-134"
+      ],
+      "test": "",
+      "status": "pending",
+      "skip_reason": "",
+      "last_verified": ""
+    },
+    {
+      "id": "AC-014",
+      "milestone": 1,
+      "description": "Las rutas de archivos con ../ o absolutas son rechazadas",
+      "type": "unit",
+      "requirements": [
+        "REQ-132"
+      ],
+      "test": "",
+      "status": "pending",
+      "skip_reason": "",
+      "last_verified": ""
+    },
+    {
+      "id": "AC-015",
+      "milestone": 1,
+      "description": "El tablero es la primera pantalla y muestra navegación, aviso de prototipo y panel de ayuda cerrable",
+      "type": "e2e",
+      "requirements": [
+        "REQ-043",
+        "REQ-044"
+      ],
+      "test": "",
+      "status": "pending",
+      "skip_reason": "",
+      "last_verified": ""
+    },
+    {
+      "id": "AC-020",
+      "milestone": 2,
+      "description": "Cada contenido tutorial visible muestra una fuente de la biblioteca",
+      "type": "e2e",
+      "requirements": [
+        "REQ-010",
+        "REQ-011"
+      ],
+      "test": "",
+      "status": "pending",
+      "skip_reason": "",
+      "last_verified": ""
+    },
+    {
+      "id": "AC-021",
+      "milestone": 2,
+      "description": "Los cinco puntos de entrada están disponibles y los de entrada tardía piden solo el contexto mínimo",
+      "type": "e2e",
+      "requirements": [
+        "REQ-040",
+        "REQ-041"
+      ],
+      "test": "",
+      "status": "pending",
+      "skip_reason": "",
+      "last_verified": ""
+    },
+    {
+      "id": "AC-022",
+      "milestone": 2,
+      "description": "Cambiar entre guiado, asistido y experto altera la ayuda pero no las funciones",
+      "type": "e2e",
+      "requirements": [
+        "REQ-042"
+      ],
+      "test": "",
+      "status": "pending",
+      "skip_reason": "",
+      "last_verified": ""
+    },
+    {
+      "id": "AC-023",
+      "milestone": 2,
+      "description": "La evaluación de pertinencia produce las cuatro categorías posibles con casos de prueba deterministas",
+      "type": "unit",
+      "requirements": [
+        "REQ-050",
+        "REQ-051"
+      ],
+      "test": "",
+      "status": "pending",
+      "skip_reason": "",
+      "last_verified": ""
+    },
+    {
+      "id": "AC-024",
+      "milestone": 2,
+      "description": "Continuar contra la recomendación queda registrado con justificación",
+      "type": "integration",
+      "requirements": [
+        "REQ-052"
+      ],
+      "test": "",
+      "status": "pending",
+      "skip_reason": "",
+      "last_verified": ""
+    },
+    {
+      "id": "AC-025",
+      "milestone": 2,
+      "description": "Se importan guías desde texto pegado, .md, .txt y .docx",
+      "type": "integration",
+      "requirements": [
+        "REQ-061",
+        "REQ-062"
+      ],
+      "test": "",
+      "status": "pending",
+      "skip_reason": "",
+      "last_verified": ""
+    },
+    {
+      "id": "AC-026",
+      "milestone": 2,
+      "description": "Los detectores heurísticos marcan preguntas dobles, cerradas, inductoras y largas en un conjunto de casos de prueba",
+      "type": "unit",
+      "requirements": [
+        "REQ-064"
+      ],
+      "test": "",
+      "status": "pending",
+      "skip_reason": "",
+      "last_verified": ""
+    },
+    {
+      "id": "AC-027",
+      "milestone": 2,
+      "description": "El diff muestra original y propuesta; cada cambio se acepta, edita o rechaza; el original permanece intacto",
+      "type": "e2e",
+      "requirements": [
+        "REQ-065",
+        "REQ-066"
+      ],
+      "test": "",
+      "status": "pending",
+      "skip_reason": "",
+      "last_verified": ""
+    },
+    {
+      "id": "AC-028",
+      "milestone": 2,
+      "description": "La matriz de alineación señala preguntas de investigación sin cobertura",
+      "type": "unit",
+      "requirements": [
+        "REQ-070",
+        "REQ-071"
+      ],
+      "test": "",
+      "status": "pending",
+      "skip_reason": "",
+      "last_verified": ""
+    },
+    {
+      "id": "AC-030",
+      "milestone": 3,
+      "description": "Protocolo, setting, consentimiento editable y pilotaje se guardan; una revisión de pilotaje crea nueva versión con diff",
+      "type": "e2e",
+      "requirements": [
+        "REQ-080",
+        "REQ-081",
+        "REQ-082"
+      ],
+      "test": "",
+      "status": "pending",
+      "skip_reason": "",
+      "last_verified": ""
+    },
+    {
+      "id": "AC-040",
+      "milestone": 4,
+      "description": "Sin consentimiento y permiso de grabación confirmados, la grabación está deshabilitada",
+      "type": "e2e",
+      "requirements": [
+        "REQ-090"
+      ],
+      "test": "",
+      "status": "pending",
+      "skip_reason": "",
+      "last_verified": ""
+    },
+    {
+      "id": "AC-041",
+      "milestone": 4,
+      "description": "Grabación con dispositivo falso de Playwright, marcas temporales, notas, pausa y cierre con resumen pendiente",
+      "type": "e2e",
+      "requirements": [
+        "REQ-090"
+      ],
+      "test": "",
+      "status": "pending",
+      "skip_reason": "",
+      "last_verified": ""
+    },
+    {
+      "id": "AC-042",
+      "milestone": 4,
+      "description": "Importar VTT y SRT conserva marcas temporales y hablantes",
+      "type": "unit",
+      "requirements": [
+        "REQ-094",
+        "REQ-093"
+      ],
+      "test": "",
+      "status": "pending",
+      "skip_reason": "",
+      "last_verified": ""
+    },
+    {
+      "id": "AC-043",
+      "milestone": 4,
+      "description": "Corregir una transcripción crea una versión nueva; la anterior se conserva",
+      "type": "integration",
+      "requirements": [
+        "REQ-093"
+      ],
+      "test": "",
+      "status": "pending",
+      "skip_reason": "",
+      "last_verified": ""
+    },
+    {
+      "id": "AC-044",
+      "milestone": 4,
+      "description": "local_whisper se detecta o se informa como no disponible sin romper el flujo manual",
+      "type": "integration",
+      "requirements": [
+        "REQ-092"
+      ],
+      "test": "",
+      "status": "pending",
+      "skip_reason": "",
+      "last_verified": ""
+    },
+    {
+      "id": "AC-050",
+      "milestone": 5,
+      "description": "Aplicar, crear, fusionar y retirar códigos queda en la bitácora",
+      "type": "integration",
+      "requirements": [
+        "REQ-101"
+      ],
+      "test": "",
+      "status": "pending",
+      "skip_reason": "",
+      "last_verified": ""
+    },
+    {
+      "id": "AC-051",
+      "milestone": 5,
+      "description": "Las sugerencias de IA se distinguen visualmente y no cambian datos hasta su aceptación o modificación",
+      "type": "e2e",
+      "requirements": [
+        "REQ-102",
+        "REQ-111",
+        "REQ-112"
+      ],
+      "test": "",
+      "status": "pending",
+      "skip_reason": "",
+      "last_verified": ""
+    },
+    {
+      "id": "AC-052",
+      "milestone": 5,
+      "description": "La matriz participante por categoría enlaza cada celda con sus segmentos",
+      "type": "e2e",
+      "requirements": [
+        "REQ-105"
+      ],
+      "test": "",
+      "status": "pending",
+      "skip_reason": "",
+      "last_verified": ""
+    },
+    {
+      "id": "AC-053",
+      "milestone": 5,
+      "description": "Clic en un segmento posiciona el reproductor de audio en su marca temporal",
+      "type": "e2e",
+      "requirements": [
+        "REQ-100"
+      ],
+      "test": "",
+      "status": "pending",
+      "skip_reason": "",
+      "last_verified": ""
+    },
+    {
+      "id": "AC-054",
+      "milestone": 5,
+      "description": "No hay cálculo de saturación y los conteos llevan nota aclaratoria",
+      "type": "unit",
+      "requirements": [
+        "REQ-108"
+      ],
+      "test": "",
+      "status": "pending",
+      "skip_reason": "",
+      "last_verified": ""
+    },
+    {
+      "id": "AC-055",
+      "milestone": 5,
+      "description": "La clave de IA no aparece en el bundle del cliente",
+      "type": "integration",
+      "requirements": [
+        "REQ-114"
+      ],
+      "test": "",
+      "status": "pending",
+      "skip_reason": "",
+      "last_verified": ""
+    },
+    {
+      "id": "AC-060",
+      "milestone": 6,
+      "description": "El informe enlaza cada interpretación con segmentos, seudónimo y marca temporal, e incluye límites y casos negativos",
+      "type": "e2e",
+      "requirements": [
+        "REQ-120",
+        "REQ-121"
+      ],
+      "test": "",
+      "status": "pending",
+      "skip_reason": "",
+      "last_verified": ""
+    },
+    {
+      "id": "AC-061",
+      "milestone": 6,
+      "description": "Exportar a JSON y reimportar reconstruye el proyecto; bitácora exportable en CSV y JSON",
+      "type": "integration",
+      "requirements": [
+        "REQ-123",
+        "REQ-124"
+      ],
+      "test": "",
+      "status": "pending",
+      "skip_reason": "",
+      "last_verified": ""
+    },
+    {
+      "id": "AC-070",
+      "milestone": 7,
+      "description": "No aparecen frases prohibidas (valida, garantiza rigor, saturación alcanzada, aprobado éticamente) en src ni en exportaciones",
+      "type": "unit",
+      "requirements": [
+        "REQ-002"
+      ],
+      "test": "",
+      "status": "pending",
+      "skip_reason": "",
+      "last_verified": ""
+    },
+    {
+      "id": "AC-071",
+      "milestone": 7,
+      "description": "El proyecto de demostración contiene sugerencias aceptada, modificada y rechazada, un caso negativo y categorías deductivas y emergentes",
+      "type": "integration",
+      "requirements": [
+        "REQ-140",
+        "REQ-141",
+        "REQ-142"
+      ],
+      "test": "",
+      "status": "pending",
+      "skip_reason": "",
+      "last_verified": ""
+    },
+    {
+      "id": "AC-072",
+      "milestone": 7,
+      "description": "Flujo principal completo pasa en Playwright escritorio (1280x800) y móvil (390x844)",
+      "type": "e2e",
+      "requirements": [
+        "REQ-045"
+      ],
+      "test": "",
+      "status": "pending",
+      "skip_reason": "",
+      "last_verified": ""
+    },
+    {
+      "id": "AC-073",
+      "milestone": 7,
+      "description": "Sin violaciones axe serious o critical ni desbordamiento horizontal en las rutas principales",
+      "type": "e2e",
+      "requirements": [
+        "REQ-045"
+      ],
+      "test": "",
+      "status": "pending",
+      "skip_reason": "",
+      "last_verified": ""
+    }
+  ]
+}
