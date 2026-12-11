@@ -1,8 +1,10 @@
 import { useCallback, useEffect, useState } from 'react';
-import { es, type HelpKey } from '../i18n/es.ts';
+import { es } from '../i18n/es.ts';
+import { HelpLevel } from '../shared/dossier.ts';
+import { useHelpLevel } from './helpLevel.tsx';
 import type { ProjectSummary } from '../shared/api.ts';
 import { api } from './api.ts';
-import { SECTIONS, href, useRoute } from './router.ts';
+import { SECTIONS, helpKeyFor, href, useRoute } from './router.ts';
 import { Dashboard } from './pages/Dashboard.tsx';
 import { ProjectPage } from './pages/ProjectPage.tsx';
 import { HelpPanel } from './components/HelpPanel.tsx';
@@ -33,7 +35,8 @@ export function App() {
     return () => {
       cancelled = true;
     };
-  }, [version]);
+    // También al volver al tablero, para que los indicadores estén al día.
+  }, [version, route.name]);
 
   const refresh = useCallback(async () => {
     setVersion((v) => v + 1);
@@ -54,7 +57,8 @@ export function App() {
     route.name === 'section'
       ? projects?.find((p) => p.id === route.projectId)
       : projects?.find((p) => p.id === lastId) ?? projects?.[0];
-  const helpKey: HelpKey = route.name === 'section' ? route.section : 'dashboard';
+  const helpKey = helpKeyFor(route);
+  const { level, setLevel } = useHelpLevel();
 
   return (
     <>
@@ -62,9 +66,17 @@ export function App() {
       <div className="prototype-notice" role="note">{es.prototypeNotice}</div>
       <header className="app-header">
         <a className="app-name" href={href.dashboard()}>{es.app.name}</a>
-        {!helpOpen && (
-          <button type="button" className="link-button" onClick={() => toggleHelp(true)}>{es.help.open}</button>
-        )}
+        <div className="header-tools">
+          <label className="level-select">
+            {es.helpLevel.label}
+            <select value={level} onChange={(e) => setLevel(e.target.value as HelpLevel)}>
+              {HelpLevel.options.map((l) => <option key={l} value={l}>{es.helpLevel.levels[l]}</option>)}
+            </select>
+          </label>
+          {!helpOpen && (
+            <button type="button" className="link-button" onClick={() => toggleHelp(true)}>{es.help.open}</button>
+          )}
+        </div>
       </header>
       <nav className="app-nav" aria-label={es.nav.label}>
         <ul>
@@ -74,7 +86,7 @@ export function App() {
           {active &&
             SECTIONS.map((s) => (
               <li key={s}>
-                <a href={href.section(active.id, s)} aria-current={route.name === 'section' && route.section === s ? 'page' : undefined}>
+                <a href={href.section(active.id, s)} aria-current={route.name === 'section' && route.section === s ? (route.sub ? 'location' : 'page') : undefined}>
                   {es.nav.sections[s]}
                 </a>
               </li>
@@ -88,7 +100,7 @@ export function App() {
           {route.name === 'dashboard' ? (
             <Dashboard projects={projects} onChanged={refresh} />
           ) : (
-            <ProjectPage key={route.projectId} projectId={route.projectId} section={route.section} onChanged={refresh} />
+            <ProjectPage key={route.projectId} projectId={route.projectId} section={route.section} sub={route.sub} onChanged={refresh} />
           )}
         </main>
         {helpOpen && <HelpPanel helpKey={helpKey} onClose={() => toggleHelp(false)} />}

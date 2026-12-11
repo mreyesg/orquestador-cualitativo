@@ -10,6 +10,31 @@ function detail(e: AuditEventDto): string {
     const to = d.to as { status: keyof typeof es.fieldStatus } | undefined;
     return `${es.fields[key]?.label ?? String(d.field)} → ${to ? es.fieldStatus[to.status] : ''}`;
   }
+  const D = es.sections.informe.details;
+  const decisions = es.review.decisions as Record<string, string>;
+  switch (e.action) {
+    case 'guide.version_created':
+      return D.version(Number(d.versionNumber), es.sections.guia.origin[String(d.origin)] ?? String(d.origin), Number(d.items));
+    case 'guide.imported': {
+      const x = d.extracted as { researchQuestions: number; objectives: number };
+      return D.imported(Number(d.items), x.researchQuestions, x.objectives);
+    }
+    case 'guide.review_created':
+      return D.review(Number(d.changes));
+    case 'guide.change_decided': {
+      const kind = es.review.kinds[d.changeKind as keyof typeof es.review.kinds] ?? String(d.changeKind);
+      const text = (d.final ?? d.proposed ?? d.original) as string | null;
+      return `${kind} → ${decisions[String(d.decision)] ?? String(d.decision)}${text ? ` · ${text}` : ''}`;
+    }
+    case 'guide.review_applied':
+      return D.applied(Number(d.accepted), Number(d.modified), Number(d.rejected));
+    case 'pertinence.assessed':
+    case 'pertinence.followed':
+    case 'pertinence.proceeded_against': {
+      const r = es.pertinence.results[d.result as keyof typeof es.pertinence.results]?.label ?? String(d.result);
+      return typeof d.justification === 'string' && d.justification ? `${r} · ${d.justification}` : r;
+    }
+  }
   if (typeof d.text === 'string') return d.text;
   if (typeof d.title === 'string') return d.title;
   if (d.title && typeof d.title === 'object') {

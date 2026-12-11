@@ -8,7 +8,9 @@ export const MethodologySource = z.object({
   doi: z.string().min(1),
   usage: z.string().min(1),
   summary: z.string(),
-  status: z.enum(['verified', 'pending_verification']),
+  status: z.enum(['verified', 'partially_verified', 'pending_verification']),
+  verificationNote: z.string().optional(),
+  verifiedAt: z.string().optional(),
 });
 export type MethodologySource = z.infer<typeof MethodologySource>;
 

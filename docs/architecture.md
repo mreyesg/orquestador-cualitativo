@@ -35,7 +35,7 @@ Migraciones en `src/server/db/migrations/NNN_*.sql`, aplicadas en orden al abrir
   - `instrument_versions` y `transcript_segments` no admiten actualización del contenido: los cambios crean versiones nuevas.
   - `ai_suggestions` exige que el estado `suggested` vaya sin fecha de decisión y que cualquier otro estado la tenga.
 
-## API (hito 1)
+## API (hitos 1 y 2)
 
 Todas las entradas se validan con Zod (`src/shared/api.ts`, REQ-131). Errores: 400 validación o ruta insegura, 404 no existe, 409 confirmación incorrecta.
 
@@ -48,6 +48,17 @@ Todas las entradas se validan con Zod (`src/shared/api.ts`, REQ-131). Errores: 4
 | `PUT /api/projects/:id/fields` | Campos del expediente con estado |
 | `POST/PATCH/DELETE /api/projects/:id/(research-questions\|objectives)[/:itemId]` | Preguntas y objetivos |
 | `GET /api/projects/:id/audit` | Bitácora (también tras borrar el proyecto) |
+| `GET/POST /api/projects/:id/pertinence` | Evaluaciones de pertinencia (reglas deterministas) |
+| `POST /api/projects/:id/pertinence/:assessmentId/decision` | Seguir o continuar contra la recomendación (con justificación) |
+| `GET /api/projects/:id/guide` | Guía actual y lista de versiones |
+| `GET /api/projects/:id/guide/versions/:versionId` | Una versión con sus preguntas y el texto de origen |
+| `POST /api/projects/:id/guide/versions` | Nueva versión inmutable (creada desde cero o revisada) |
+| `POST /api/projects/:id/guide/import` | Importar borrador: texto, `.md`, `.txt` o `.docx` (base64) |
+| `GET /api/projects/:id/guide/versions/:versionId/matrix` | Matriz de alineación |
+| `GET/POST /api/projects/:id/guide/versions/:versionId/review` | Última revisión o revisión nueva (cambios propuestos) |
+| `GET /api/projects/:id/guide/reviews/:reviewId` | Una revisión |
+| `PATCH /api/projects/:id/guide/changes/:changeId` | Aceptar, modificar o rechazar un cambio |
+| `POST /api/projects/:id/guide/reviews/:reviewId/apply` | Generar la versión revisada (exige decidir todos los cambios) |
 
 ## Cartuchos (hito 1)
 

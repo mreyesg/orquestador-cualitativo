@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { DossierFieldKey } from './dossier.ts';
+import { DossierFieldKey, EntryPoint } from './dossier.ts';
 
 /** Versión del núcleo contra la que los cartuchos declaran compatibilidad (REQ-020). */
 export const CORE_VERSION = '0.1.0';
@@ -30,6 +30,18 @@ export const CartridgeManifest = z
     methodologyRefs: z.array(z.string()).min(1),
     /** Campos del expediente que el cartucho necesita como contexto mínimo (REQ-041). */
     inputRequirements: z.array(z.object({ field: DossierFieldKey, reason: z.string().min(1) })),
+    /**
+     * Puntos de entrada que ofrece el cartucho y el contexto mínimo que cada uno pide (REQ-040, REQ-041).
+     * `landing` es la ruta de sección a la que se llega después.
+     */
+    entryPoints: z.array(
+      z.object({
+        id: EntryPoint,
+        minimalFields: z.array(DossierFieldKey),
+        needsResearchQuestions: z.boolean(),
+        landing: z.string().regex(/^[a-z]+(\/[a-z]+)?$/),
+      }),
+    ),
     reads: z.object({ entities: z.array(DossierEntity), fields: z.array(DossierFieldKey) }),
     writes: z.object({ entities: z.array(DossierEntity), fields: z.array(DossierFieldKey) }),
     capabilities: z
@@ -51,7 +63,7 @@ export const CartridgeManifest = z
 export type CartridgeManifest = z.infer<typeof CartridgeManifest>;
 
 /** Resumen público que la API expone a la interfaz. */
-export const CartridgeSummary = CartridgeManifest.pick({ id: true, name: true, version: true, family: true, purpose: true });
+export const CartridgeSummary = CartridgeManifest.pick({ id: true, name: true, version: true, family: true, purpose: true, entryPoints: true });
 export type CartridgeSummary = z.infer<typeof CartridgeSummary>;
 
 export function satisfies(version: string, range: string): boolean {

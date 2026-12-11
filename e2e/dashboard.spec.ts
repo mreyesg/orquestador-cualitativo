@@ -27,7 +27,7 @@ test('AC-015 el tablero es la primera pantalla y muestra navegación, aviso de p
 
   // Panel de ayuda metodológica con fuente; se cierra y se vuelve a abrir.
   const help = page.getByRole('complementary', { name: es.help.heading });
-  await expect(help).toContainText(helpContent.dashboard.body);
+  await expect(help).toContainText(helpContent.dashboard.guided.body);
   await expect(help.locator('[data-source-id="kallio2016"]')).toBeVisible();
   await expectNoHorizontalOverflow(page);
   await expectNoSeriousAxeViolations(page);

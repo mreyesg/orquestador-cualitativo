@@ -18,7 +18,7 @@ export default defineConfig({
     { name: 'mobile', use: { ...devices['Pixel 7'], viewport: { width: 390, height: 844 } } },
   ],
   webServer: {
-    command: 'npm run dev',
+    command: 'npm run dev:e2e',
     url: `http://127.0.0.1:${E2E_CLIENT_PORT}/api/health`,
     reuseExistingServer: false,
     timeout: 60_000,

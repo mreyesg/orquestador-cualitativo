@@ -11,6 +11,7 @@ import { UnsafePathError } from './storage/paths.ts';
 import { ConflictError, NotFoundError } from './repositories/projects.ts';
 import { ValidationError } from './routes/validation.ts';
 import { projectRoutes } from './routes/projects.ts';
+import { designRoutes } from './routes/design.ts';
 
 export interface AppDeps {
   db: Db;
@@ -37,9 +38,10 @@ export function buildApp({ db, storage, registry = createProductionRegistry(), l
   app.get('/api/health', async (): Promise<HealthResponse> => ({ status: 'ok', schemaVersion: schemaVersion(db) }));
 
   app.get('/api/cartridges', async (): Promise<CartridgeSummary[]> =>
-    registry.list().map(({ manifest: m }) => ({ id: m.id, name: m.name, version: m.version, family: m.family, purpose: m.purpose })),
+    registry.list().map(({ manifest: m }) => ({ id: m.id, name: m.name, version: m.version, family: m.family, purpose: m.purpose, entryPoints: m.entryPoints })),
   );
 
   projectRoutes(app, db, storage);
+  designRoutes(app, db);
   return app;
 }

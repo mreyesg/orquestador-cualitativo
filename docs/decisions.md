@@ -55,3 +55,27 @@ El panel de ayuda (REQ-043) debe citar fuentes (REQ-011). Por eso `src/methodolo
 
 ## D-014 · Decisiones pendientes
 `pendingDecisions` = sugerencias de IA en `suggested` + cambios propuestos en `pending` + campos del expediente, preguntas de investigación y objetivos en estado `pending` (ajustado tras la revisión de ui-verifier, para que coincida con lo que se ve en pantalla). Es un recordatorio, no un bloqueo.
+
+## D-015 · Verificación de las fuentes metodológicas
+Los DOI de las 8 fuentes de `docs/methodology-sources.md` se comprobaron el 2026-12-10 contra Crossref y las páginas de las editoriales. Siete quedan `verified`. Castillo-Montoya (2016) queda `partially_verified`: el DOI resuelve, pero Crossref no registra volumen, número ni páginas. La interfaz lo muestra como «verificada en parte». Los resúmenes de `library.v1.json` están redactados con palabras propias, sin citas textuales.
+
+## D-016 · Nivel de ayuda global en el navegador
+El nivel guiado, asistido o experto se guarda en `localStorage` (`orq.helpLevel`) y vale para toda la aplicación. La columna `help_level` del proyecto queda sin uso por ahora. El nivel cambia solo la cantidad de ayuda (preguntas socráticas, explicaciones, pistas), nunca las funciones disponibles (AC-022).
+
+## D-017 · Puntos de entrada en el manifiesto
+Los cinco puntos de entrada (REQ-040, REQ-041) se declaran en `CartridgeManifest.entryPoints`: campos mínimos, si hacen falta preguntas de investigación y la ruta de aterrizaje. El registro exige que los campos mínimos estén en `inputRequirements`. La pantalla «Contexto mínimo» muestra solo esos campos. La revisión metodológica se ofrece como enlace opcional y no bloquea.
+
+## D-018 · Reglas deterministas, sin IA, en pertinencia y revisión
+La pertinencia (`pertinence-rules-1`) y la revisión de guías (`guide-review-rules-1`) usan reglas explícitas y versionadas en `src/shared/`, compartidas por cliente y servidor. Los detectores marcan patrones (pregunta doble, cerrada, inductora, larga, duplicada, orden, vacíos de cobertura). No juzgan la calidad del instrumento, y la interfaz lo dice (REQ-067). Duplicados: similitud de Jaccard de palabras de 4 o más letras ≥ 0.75, umbral elegido para captar paráfrasis como «utiliza/usa más a menudo» sin falsos positivos en el borrador de prueba.
+
+## D-019 · Propuestas sin redacción
+Para las preguntas cerradas y los vacíos de cobertura, el sistema no inventa una redacción: la propuesta queda vacía, «Aceptar» se deshabilita y la persona debe editar o rechazar. Solo se propone texto cuando la transformación es mecánica (dividir una pregunta doble, quitar marcadores inductores).
+
+## D-020 · Revisión y matriz sobre la versión actual; versiones inmutables
+La revisión y la matriz operan sobre una versión concreta. Aplicar una revisión crea una versión nueva (`origin = revised`, `parent` = versión base); la original y su texto de origen se conservan (trigger `guide_items_immutable`, migración 002). Lo extraído de un borrador importado (preguntas, objetivos, campos) entra como `pending` y no sobrescribe campos que ya tengan valor.
+
+## D-021 · Acciones del cartucho en el servidor
+Las capacidades nuevas del manifiesto (`design.assess_pertinence`, `guide.*`) se implementan como endpoints del núcleo. La acción del cartucho solo indica qué parte las atiende (`handledBy`). Así la lógica queda donde está la persistencia y la bitácora, sin duplicarla en el cartucho.
+
+## D-022 · Servidor sin recarga en e2e
+`npm run e2e` arranca con `dev:e2e` (`tsx` sin `watch`). Con `tsx watch`, editar un archivo durante una ejecución reiniciaba el servidor y producía fallos `ECONNREFUSED` ajenos a la aplicación.

@@ -11,6 +11,12 @@ export type AiSuggestionStatus = z.infer<typeof AiSuggestionStatus>;
 export const HelpLevel = z.enum(['guided', 'assisted', 'expert']);
 export type HelpLevel = z.infer<typeof HelpLevel>;
 
+/** Cinco puntos de entrada (REQ-040). */
+export const EntryPoint = z.enum(['from_scratch', 'from_questions', 'import_guide', 'collected_data', 'direct_analysis']);
+export type EntryPoint = z.infer<typeof EntryPoint>;
+/** Entradas tardías: piden solo el contexto mínimo (REQ-041). */
+export const LATE_ENTRY_POINTS: EntryPoint[] = ['import_guide', 'collected_data', 'direct_analysis'];
+
 export const AuditActor = z.enum(['human', 'system', 'ai']);
 export type AuditActor = z.infer<typeof AuditActor>;
 
@@ -31,6 +37,11 @@ export const DOSSIER_FIELD_KEYS = [
   'sources_and_techniques',
   'ethics_protocol',
   'authorization_status',
+  'institutional_policy',
+  'context_and_modality',
+  'available_duration',
+  'sensitive_topics',
+  'expected_evidence',
 ] as const;
 export const DossierFieldKey = z.enum(DOSSIER_FIELD_KEYS);
 export type DossierFieldKey = z.infer<typeof DossierFieldKey>;

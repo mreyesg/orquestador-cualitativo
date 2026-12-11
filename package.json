@@ -10,6 +10,7 @@
     "dev": "concurrently -k -n server,client -c blue,green \"npm:dev:server\" \"npm:dev:client\"",
     "dev:server": "tsx watch src/server/index.ts",
     "dev:client": "vite",
+    "dev:e2e": "concurrently -k -n server,client -c blue,green \"tsx src/server/index.ts\" \"vite\"",
     "build": "vite build",
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "lint": "eslint .",
@@ -24,6 +25,7 @@
   "dependencies": {
     "better-sqlite3": "^13.2.0",
     "fastify": "^5.12.8",
+    "mammoth": "^1.13.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "zod": "^4.6.7"

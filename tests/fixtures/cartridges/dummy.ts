@@ -10,6 +10,7 @@ export const dummyCartridge: Cartridge = {
     purpose: 'Probar el contrato de cartuchos.',
     methodologyRefs: ['kallio2016'],
     inputRequirements: [{ field: 'purpose', reason: 'prueba' }],
+    entryPoints: [],
     reads: { entities: ['dossier_fields'], fields: ['purpose', 'summary'] },
     writes: { entities: ['dossier_fields'], fields: ['summary'] },
     capabilities: [{ id: 'summarize_purpose', description: 'Copia el propósito al resumen.', requiresHumanApproval: true }],

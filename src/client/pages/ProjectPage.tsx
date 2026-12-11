@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { es, type SectionKey } from '../../i18n/es.ts';
+import { es } from '../../i18n/es.ts';
 import type { AuditEventDto, ListKind, ProjectDetail } from '../../shared/api.ts';
 import type { DossierFieldKey } from '../../shared/dossier.ts';
 import { api } from '../api.ts';
@@ -7,20 +7,30 @@ import { href } from '../router.ts';
 import { FieldsForm } from '../components/FieldsForm.tsx';
 import { ListEditor } from '../components/ListEditor.tsx';
 import { AuditLog } from '../components/AuditLog.tsx';
+import { SourceList } from '../components/HelpPanel.tsx';
 import { DeleteProject } from '../components/DeleteProject.tsx';
 import { AiText, IndicatorText, PendingText } from '../components/Indicators.tsx';
+import type { PageKey } from '../router.ts';
+import { Onboarding } from './design/Onboarding.tsx';
+import { Pertinence } from './design/Pertinence.tsx';
+import { GuideOverview } from './guide/GuideOverview.tsx';
+import { GuideEditor } from './guide/GuideEditor.tsx';
+import { GuideImport } from './guide/GuideImport.tsx';
+import { GuideReview } from './guide/GuideReview.tsx';
+import { GuideMatrix } from './guide/GuideMatrix.tsx';
 
-const SECTION_FIELDS: Record<SectionKey, DossierFieldKey[]> = {
-  diseno: ['summary', 'problem', 'purpose', 'perspective', 'design', 'unit_of_analysis'],
+const SECTION_FIELDS: Record<PageKey, DossierFieldKey[]> = {
+  inicio: [],
+  diseno: ['summary', 'problem', 'purpose', 'perspective', 'design', 'unit_of_analysis', 'expected_evidence'],
   guia: [],
-  protocolo: ['ethics_protocol', 'authorization_status'],
-  sesiones: ['population', 'sample', 'recruitment'],
+  protocolo: ['institutional_policy', 'ethics_protocol', 'authorization_status'],
+  sesiones: ['population', 'sample', 'recruitment', 'context_and_modality', 'available_duration', 'sensitive_topics'],
   datos: ['sources_and_techniques'],
   analisis: [],
   informe: [],
 };
 
-export function ProjectPage({ projectId, section, onChanged }: { projectId: string; section: SectionKey; onChanged: () => Promise<void> }) {
+export function ProjectPage({ projectId, section, sub, onChanged }: { projectId: string; section: PageKey; sub: string | null; onChanged: () => Promise<void> }) {
   const [project, setProject] = useState<ProjectDetail | null>(null);
   const [audit, setAudit] = useState<AuditEventDto[] | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -47,18 +57,17 @@ export function ProjectPage({ projectId, section, onChanged }: { projectId: stri
   if (error) return <p role="alert" className="error">{error}</p>;
   if (!project) return <p>{es.common.loading}</p>;
 
+  /** Recarga el proyecto y espera los datos frescos, para que quien llama vea el estado actualizado. */
   const after = async () => {
-    setVersion((v) => v + 1);
+    try {
+      const [p, a] = await Promise.all([api.getProject(projectId), section === 'informe' ? api.audit(projectId) : Promise.resolve(null)]);
+      setProject(p);
+      setAudit(a);
+    } catch {
+      setVersion((v) => v + 1);
+    }
     await onChanged();
   };
-  const list = (kind: ListKind) => ({
-    onAdd: async (text: string) => { await api.addItem(project.id, kind, text); await after(); },
-    onUpdate: async (id: string, patch: object) => { await api.updateItem(project.id, kind, id, patch); await after(); },
-    onRemove: async (id: string) => { await api.deleteItem(project.id, kind, id); await after(); },
-  });
-  const s = es.sections;
-  const fieldKeys = SECTION_FIELDS[section];
-
   return (
     <>
       <div className="project-head">
@@ -69,6 +78,28 @@ export function ProjectPage({ projectId, section, onChanged }: { projectId: stri
           <div><dt>{es.dashboard.columns.pending}</dt><dd><PendingText p={project} /></dd></div>
         </dl>
       </div>
+      {section === 'inicio' && <Onboarding project={project} after={after} />}
+      {section === 'diseno' && sub === 'pertinencia' && <Pertinence project={project} after={after} />}
+      {section === 'guia' && sub === null && <GuideOverview project={project} />}
+      {section === 'guia' && sub === 'editar' && <GuideEditor project={project} after={after} />}
+      {section === 'guia' && sub === 'importar' && <GuideImport project={project} after={after} />}
+      {section === 'guia' && sub === 'revision' && <GuideReview project={project} after={after} />}
+      {section === 'guia' && sub === 'matriz' && <GuideMatrix project={project} />}
+      {section !== 'inicio' && section !== 'guia' && sub === null && <SectionBody project={project} section={section} audit={audit} after={after} onChanged={onChanged} />}
+    </>
+  );
+}
+
+function SectionBody({ project, section, audit, after, onChanged }: { project: ProjectDetail; section: Exclude<PageKey, 'inicio' | 'guia'>; audit: AuditEventDto[] | null; after: () => Promise<void>; onChanged: () => Promise<void> }) {
+  const list = (kind: ListKind) => ({
+    onAdd: async (text: string) => { await api.addItem(project.id, kind, text); await after(); },
+    onUpdate: async (id: string, patch: object) => { await api.updateItem(project.id, kind, id, patch); await after(); },
+    onRemove: async (id: string) => { await api.deleteItem(project.id, kind, id); await after(); },
+  });
+  const s = es.sections;
+  const fieldKeys = SECTION_FIELDS[section];
+  return (
+    <>
       <h1>{s[section].heading}</h1>
 
       {section === 'diseno' && (
@@ -78,7 +109,20 @@ export function ProjectPage({ projectId, section, onChanged }: { projectId: stri
         </section>
       )}
 
+      {section === 'diseno' && (
+        <section aria-labelledby="pert-heading">
+          <h2 id="pert-heading">{es.pertinence.heading}</h2>
+          <a href={href.section(project.id, 'diseno', 'pertinencia')}>{es.pertinence.linkFromDesign}</a>
+        </section>
+      )}
       {section === 'protocolo' && <p className="note">{s.protocolo.institutionalNote}</p>}
+      {section === 'analisis' && (
+        <section aria-labelledby="strategy-heading">
+          <h2 id="strategy-heading">{s.analisis.strategyHeading}</h2>
+          <p data-testid="analysis-strategy">{s.analisis.strategyBody}</p>
+          <SourceList ids={['gale2013', 'braun2006', 'braun2021', 'braun2022']} />
+        </section>
+      )}
 
       {fieldKeys.length > 0 && (
         <section aria-labelledby={`fields-${section}-heading`}>
@@ -116,23 +160,6 @@ export function ProjectPage({ projectId, section, onChanged }: { projectId: stri
         </>
       )}
 
-      {section === 'guia' && (
-        <>
-          {project.counts.instruments === 0 && <EmptyState text={s.guia.empty} explain={s.guia.emptyExplain} />}
-          <section aria-labelledby="guide-rq-heading">
-            <h2 id="guide-rq-heading">{s.guia.questionsHeading}</h2>
-            {project.researchQuestions.length === 0 ? (
-              <p className="empty">{s.guia.questionsEmpty}</p>
-            ) : (
-              <ol className="readonly-list">
-                {project.researchQuestions.map((q) => (
-                  <li key={q.id}>{q.text} <span className={`badge status-${q.status}`}>{es.fieldStatus[q.status]}</span></li>
-                ))}
-              </ol>
-            )}
-          </section>
-        </>
-      )}
       {section === 'sesiones' && project.counts.participants === 0 && <EmptyState text={s.sesiones.participantsEmpty} explain={s.sesiones.emptyExplain} />}
       {section === 'datos' && project.counts.transcripts === 0 && <EmptyState text={s.datos.transcriptsEmpty} explain={s.datos.emptyExplain} />}
       {section === 'analisis' && project.counts.codes + project.counts.categories === 0 && <EmptyState text={s.analisis.empty} explain={s.analisis.emptyExplain} />}

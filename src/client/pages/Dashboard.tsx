@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { es } from '../../i18n/es.ts';
 import type { ProjectSummary } from '../../shared/api.ts';
+import { EntryPoint } from '../../shared/dossier.ts';
+import { useHelpLevel } from '../helpLevel.tsx';
 import { api } from '../api.ts';
 import { href } from '../router.ts';
 import { AiText, IndicatorText, PendingText } from '../components/Indicators.tsx';
@@ -10,16 +12,18 @@ const fmt = (iso: string) => new Date(iso).toLocaleString('es', { dateStyle: 'me
 /** Tablero de proyectos: primera pantalla (REQ-043). */
 export function Dashboard({ projects, onChanged }: { projects: ProjectSummary[] | null; onChanged: () => Promise<void> }) {
   const [title, setTitle] = useState('');
+  const [entry, setEntry] = useState<EntryPoint>('from_scratch');
+  const { level } = useHelpLevel();
   const [error, setError] = useState<string | null>(null);
 
   const create = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
     try {
-      const p = await api.createProject(title);
+      const p = await api.createProject(title, entry);
       setTitle('');
       await onChanged();
-      window.location.hash = href.section(p.id, 'diseno');
+      window.location.hash = href.section(p.id, 'inicio');
     } catch (err) {
       setError(es.common.errorPrefix + (err as Error).message);
     }
@@ -35,6 +39,18 @@ export function Dashboard({ projects, onChanged }: { projects: ProjectSummary[] 
           <button type="submit">{es.dashboard.createButton}</button>
         </div>
         <span className="hint" id="new-project-hint">{es.dashboard.createHint}</span>
+        <fieldset className="entry-points">
+          <legend>{es.dashboard.entryLegend}</legend>
+          {EntryPoint.options.map((ep) => (
+            <label key={ep} className="radio">
+              <input type="radio" name="entry-point" value={ep} checked={entry === ep} onChange={() => setEntry(ep)} />
+              <span>
+                {es.entryPoints[ep].label}
+                {level !== 'expert' && <span className="hint block">{es.entryPoints[ep].hint}</span>}
+              </span>
+            </label>
+          ))}
+        </fieldset>
       </form>
       {error && <p role="alert" className="error">{error}</p>}
 

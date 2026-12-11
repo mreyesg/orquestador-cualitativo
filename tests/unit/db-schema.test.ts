@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { randomUUID } from 'node:crypto';
 import { migrate, openDatabase, schemaVersion } from '../../src/server/db/index.ts';
+import { LATEST_SCHEMA } from '../helpers.ts';
 
 const ENTITY_TABLES = [
   'projects', 'dossier_fields', 'research_questions', 'objectives', 'instruments', 'instrument_versions',
@@ -21,7 +22,7 @@ describe('esquema inicial del expediente (REQ-030, hito 0)', () => {
     const db = openDatabase(':memory:');
     const tables = db.prepare("SELECT name FROM sqlite_master WHERE type='table'").all().map((r) => (r as { name: string }).name);
     for (const t of ENTITY_TABLES) expect(tables, t).toContain(t);
-    expect(schemaVersion(db)).toBe(1);
+    expect(schemaVersion(db)).toBe(LATEST_SCHEMA);
   });
 
   it('las migraciones son idempotentes', () => {

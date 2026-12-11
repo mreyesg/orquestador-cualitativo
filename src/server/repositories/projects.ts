@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import type { Db } from '../db/index.ts';
 import { recordAudit } from '../audit.ts';
-import { DOSSIER_FIELD_KEYS, type AuditActor, type DossierFieldKey, type FieldStatus, type HelpLevel } from '../../shared/dossier.ts';
+import { DOSSIER_FIELD_KEYS, type AuditActor, type DossierFieldKey, type EntryPoint, type FieldStatus, type HelpLevel } from '../../shared/dossier.ts';
 import { computeIndicator } from '../../shared/indicator.ts';
 import type { DossierFieldDto, ListItemDto, ListKind, ProjectDetail, ProjectSummary } from '../../shared/api.ts';
 
@@ -18,7 +18,7 @@ export class ConflictError extends Error {
   }
 }
 
-interface ProjectRow { id: string; title: string; help_level: HelpLevel; created_at: string; updated_at: string }
+interface ProjectRow { id: string; title: string; help_level: HelpLevel; entry_point: EntryPoint | null; created_at: string; updated_at: string }
 interface FieldRow { field_key: DossierFieldKey; value: string | null; status: FieldStatus; updated_at: string }
 interface Actor { actor: AuditActor; actorLabel?: string | null }
 const HUMAN: Actor = { actor: 'human', actorLabel: 'investigador/a' };
@@ -43,10 +43,10 @@ function touch(db: Db, id: string) {
 export function getFields(db: Db, projectId: string): DossierFieldDto[] {
   const rows = db.prepare('SELECT field_key, value, status, updated_at FROM dossier_fields WHERE project_id = ?').all(projectId) as FieldRow[];
   const byKey = new Map(rows.map((r) => [r.field_key, r]));
-  // Orden canónico; solo las claves conocidas por el núcleo.
-  return DOSSIER_FIELD_KEYS.flatMap((key) => {
+  // Orden canónico; las claves añadidas después de crear el proyecto aparecen como «sin definir».
+  return DOSSIER_FIELD_KEYS.map((key) => {
     const r = byKey.get(key);
-    return r ? [{ key, value: r.value, status: r.status, updatedAt: r.updated_at }] : [];
+    return r ? { key, value: r.value, status: r.status, updatedAt: r.updated_at } : { key, value: null, status: 'unknown' as const, updatedAt: '' };
   });
 }
 
@@ -67,6 +67,7 @@ function summarize(db: Db, row: ProjectRow): ProjectSummary {
     id: row.id,
     title: row.title,
     helpLevel: row.help_level,
+    entryPoint: row.entry_point,
     createdAt: row.created_at,
     updatedAt: row.updated_at,
     indicator: computeIndicator(statuses),
@@ -105,7 +106,7 @@ export function getProject(db: Db, id: string): ProjectDetail {
   };
 }
 
-export function createProject(db: Db, input: { title: string; entryPoint?: string | undefined }, by: Actor = HUMAN): ProjectDetail {
+export function createProject(db: Db, input: { title: string; entryPoint?: EntryPoint | undefined }, by: Actor = HUMAN): ProjectDetail {
   const id = randomUUID();
   const t = now();
   db.transaction(() => {

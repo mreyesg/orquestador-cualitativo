@@ -47,6 +47,11 @@ export class CartridgeRegistry {
     for (const ref of new Set(allRefs)) {
       if (!SOURCE_IDS.has(ref)) issues.push(`fuente metodológica desconocida: «${ref}»`);
     }
+    for (const ep of m.entryPoints) {
+      for (const f of ep.minimalFields) {
+        if (!m.inputRequirements.some((r) => r.field === f)) issues.push(`entryPoints.${ep.id}: «${f}» no figura en inputRequirements`);
+      }
+    }
     for (const { field } of m.inputRequirements) {
       if (!m.reads.fields.includes(field)) issues.push(`inputRequirements: «${field}» no figura en reads.fields`);
     }

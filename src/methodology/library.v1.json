@@ -1,14 +1,94 @@
 {
   "version": 1,
-  "note": "Fuentes base del MVP (docs/methodology-sources.md). Resúmenes y verificación de DOI: hito 2.",
+  "note": "Fuentes base del MVP (docs/methodology-sources.md). Resúmenes redactados por el proyecto, pendientes de revisión por la persona usuaria. Verificación: Crossref, 2026-12-10.",
   "sources": [
-    { "id": "kallio2016", "short": "Kallio et al. (2016)", "reference": "Kallio, H., Pietilä, A.-M., Johnson, M., & Kangasniemi, M. (2016). Systematic methodological review: developing a framework for a qualitative semi-structured interview guide. Journal of Advanced Nursing, 72(12), 2954-2965.", "doi": "10.1111/jan.13031", "usage": "Fases para desarrollar la guía: requisitos previos, conocimiento previo, formulación, pilotaje, versión completa", "summary": "", "status": "pending_verification" },
-    { "id": "castillo2016", "short": "Castillo-Montoya (2016)", "reference": "Castillo-Montoya, M. (2016). Preparing for interview research: The Interview Protocol Refinement Framework. The Qualitative Report, 21(5), 811-831.", "doi": "10.46743/2160-3715/2016.2337", "usage": "Alineación entre preguntas de entrevista e investigación; conversación guiada; retroalimentación; pilotaje", "summary": "", "status": "pending_verification" },
-    { "id": "tong2007", "short": "Tong et al. (2007)", "reference": "Tong, A., Sainsbury, P., & Craig, J. (2007). Consolidated criteria for reporting qualitative research (COREQ). International Journal for Quality in Health Care, 19(6), 349-357.", "doi": "10.1093/intqhc/mzm042", "usage": "Lista de apoyo al informe (entrevistas y grupos focales)", "summary": "", "status": "pending_verification" },
-    { "id": "obrien2014", "short": "O'Brien et al. (2014)", "reference": "O'Brien, B. C., Harris, I. B., Beckman, T. J., Reed, D. A., & Cook, D. A. (2014). Standards for Reporting Qualitative Research (SRQR). Academic Medicine, 89(9), 1245-1251.", "doi": "10.1097/ACM.0000000000000388", "usage": "Lista de apoyo al informe", "summary": "", "status": "pending_verification" },
-    { "id": "gale2013", "short": "Gale et al. (2013)", "reference": "Gale, N. K., Heath, G., Cameron, E., Rashid, S., & Redwood, S. (2013). Using the framework method for the analysis of qualitative data in multi-disciplinary health research. BMC Medical Research Methodology, 13, 117.", "doi": "10.1186/1471-2288-13-117", "usage": "Estrategia analítica por defecto: categorías deductivas y emergentes, matriz caso por categoría", "summary": "", "status": "pending_verification" },
-    { "id": "braun2006", "short": "Braun y Clarke (2006)", "reference": "Braun, V., & Clarke, V. (2006). Using thematic analysis in psychology. Qualitative Research in Psychology, 3(2), 77-101.", "doi": "10.1191/1478088706qp063oa", "usage": "Nota sobre la existencia de enfoques distintos de análisis temático", "summary": "", "status": "pending_verification" },
-    { "id": "braun2021", "short": "Braun y Clarke (2021)", "reference": "Braun, V., & Clarke, V. (2021). One size fits all? What counts as quality practice in (reflexive) thematic analysis? Qualitative Research in Psychology, 18(3), 328-352.", "doi": "10.1080/14780887.2020.1769238", "usage": "No mezclar enfoques sin reconocer sus supuestos", "summary": "", "status": "pending_verification" },
-    { "id": "braun2022", "short": "Braun y Clarke (2022)", "reference": "Braun, V., & Clarke, V. (2022). Conceptual and design thinking for thematic analysis. Qualitative Psychology, 9(1), 3-26.", "doi": "10.1037/qup0000196", "usage": "Coherencia conceptual entre diseño y análisis", "summary": "", "status": "pending_verification" }
+    {
+      "id": "kallio2016",
+      "short": "Kallio et al. (2016)",
+      "reference": "Kallio, H., Pietilä, A.-M., Johnson, M., & Kangasniemi, M. (2016). Systematic methodological review: developing a framework for a qualitative semi-structured interview guide. Journal of Advanced Nursing, 72(12), 2954-2965.",
+      "doi": "10.1111/jan.13031",
+      "usage": "Fases para desarrollar la guía: requisitos previos, conocimiento previo, formulación, pilotaje, versión completa",
+      "summary": "Revisión metodológica que propone un marco por fases para desarrollar guías de entrevista semiestructurada: identificar los requisitos previos para usar este tipo de entrevista, recuperar y usar el conocimiento previo, formular una guía preliminar, pilotarla y presentar la guía completa.",
+      "status": "verified",
+      "verificationNote": "",
+      "verifiedAt": "2026-12-10"
+    },
+    {
+      "id": "castillo2016",
+      "short": "Castillo-Montoya (2016)",
+      "reference": "Castillo-Montoya, M. (2016). Preparing for interview research: The Interview Protocol Refinement Framework. The Qualitative Report, 21(5), 811-831 [volumen, número y páginas pendientes de verificación].",
+      "doi": "10.46743/2160-3715/2016.2337",
+      "usage": "Alineación entre preguntas de entrevista e investigación; conversación guiada; retroalimentación; pilotaje",
+      "summary": "Propone un marco de cuatro fases para refinar protocolos de entrevista: alinear las preguntas de entrevista con las preguntas de investigación, construir una conversación basada en la indagación, obtener retroalimentación sobre el protocolo y pilotarlo.",
+      "status": "partially_verified",
+      "verificationNote": "DOI, título, autora, revista y año verificados en Crossref; volumen, número y páginas pendientes de verificación.",
+      "verifiedAt": "2026-12-10"
+    },
+    {
+      "id": "tong2007",
+      "short": "Tong et al. (2007)",
+      "reference": "Tong, A., Sainsbury, P., & Craig, J. (2007). Consolidated criteria for reporting qualitative research (COREQ). International Journal for Quality in Health Care, 19(6), 349-357.",
+      "doi": "10.1093/intqhc/mzm042",
+      "usage": "Lista de apoyo al informe (entrevistas y grupos focales)",
+      "summary": "Lista de verificación para informar estudios cualitativos que usan entrevistas o grupos focales. Organiza 32 ítems en dominios sobre el equipo de investigación y la reflexividad, el diseño del estudio, y el análisis y los hallazgos.",
+      "status": "verified",
+      "verificationNote": "",
+      "verifiedAt": "2026-12-10"
+    },
+    {
+      "id": "obrien2014",
+      "short": "O'Brien et al. (2014)",
+      "reference": "O'Brien, B. C., Harris, I. B., Beckman, T. J., Reed, D. A., & Cook, D. A. (2014). Standards for Reporting Qualitative Research (SRQR). Academic Medicine, 89(9), 1245-1251.",
+      "doi": "10.1097/ACM.0000000000000388",
+      "usage": "Lista de apoyo al informe",
+      "summary": "Estándares para informar investigación cualitativa en general, no limitados a una técnica. Sirven para revisar qué elementos de un estudio conviene describir en el informe.",
+      "status": "verified",
+      "verificationNote": "",
+      "verifiedAt": "2026-12-10"
+    },
+    {
+      "id": "gale2013",
+      "short": "Gale et al. (2013)",
+      "reference": "Gale, N. K., Heath, G., Cameron, E., Rashid, S., & Redwood, S. (2013). Using the framework method for the analysis of qualitative data in multi-disciplinary health research. BMC Medical Research Methodology, 13, 117.",
+      "doi": "10.1186/1471-2288-13-117",
+      "usage": "Estrategia analítica por defecto: categorías deductivas y emergentes, matriz caso por categoría",
+      "summary": "Describe el Framework Method: un procedimiento sistemático que organiza datos cualitativos en una matriz de casos por códigos o categorías, y que admite combinar categorías definidas de antemano con otras que surgen de los datos.",
+      "status": "verified",
+      "verificationNote": "",
+      "verifiedAt": "2026-12-10"
+    },
+    {
+      "id": "braun2006",
+      "short": "Braun y Clarke (2006)",
+      "reference": "Braun, V., & Clarke, V. (2006). Using thematic analysis in psychology. Qualitative Research in Psychology, 3(2), 77-101.",
+      "doi": "10.1191/1478088706qp063oa",
+      "usage": "Nota sobre la existencia de enfoques distintos de análisis temático",
+      "summary": "Presenta el análisis temático como un método en sí mismo y describe fases para llevarlo a cabo, junto con decisiones que la persona investigadora debe tomar de forma explícita.",
+      "status": "verified",
+      "verificationNote": "",
+      "verifiedAt": "2026-12-10"
+    },
+    {
+      "id": "braun2021",
+      "short": "Braun y Clarke (2021)",
+      "reference": "Braun, V., & Clarke, V. (2021). One size fits all? What counts as quality practice in (reflexive) thematic analysis? Qualitative Research in Psychology, 18(3), 328-352.",
+      "doi": "10.1080/14780887.2020.1769238",
+      "usage": "No mezclar enfoques sin reconocer sus supuestos",
+      "summary": "Discute qué cuenta como buena práctica en el análisis temático (reflexivo) y advierte sobre combinar procedimientos de enfoques con supuestos distintos sin reconocerlo.",
+      "status": "verified",
+      "verificationNote": "",
+      "verifiedAt": "2026-12-10"
+    },
+    {
+      "id": "braun2022",
+      "short": "Braun y Clarke (2022)",
+      "reference": "Braun, V., & Clarke, V. (2022). Conceptual and design thinking for thematic analysis. Qualitative Psychology, 9(1), 3-26.",
+      "doi": "10.1037/qup0000196",
+      "usage": "Coherencia conceptual entre diseño y análisis",
+      "summary": "Insiste en la coherencia conceptual entre los supuestos del estudio, su diseño y la forma de usar el análisis temático.",
+      "status": "verified",
+      "verificationNote": "",
+      "verifiedAt": "2026-12-10"
+    }
   ]
 }

@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { es } from '../../i18n/es.ts';
 import type { DossierFieldDto } from '../../shared/api.ts';
 import { FieldStatus, type DossierFieldKey } from '../../shared/dossier.ts';
+import { useHelpLevel } from '../helpLevel.tsx';
 
 type Draft = Record<string, { value: string; status: FieldStatus }>;
 const toDraft = (fields: DossierFieldDto[]): Draft =>
@@ -20,6 +21,7 @@ export function FieldsForm({
   const [draft, setDraft] = useState<Draft>(() => toDraft(shown));
   const [message, setMessage] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const { level } = useHelpLevel();
 
   const changed = shown.filter((f) => {
     const d = draft[f.key]!;
@@ -49,13 +51,13 @@ export function FieldsForm({
         return (
           <div className="field-row" key={f.key} data-field={f.key}>
             <label htmlFor={id}>{text.label}</label>
-            <span className="hint" id={`${id}-hint`}>{text.hint}</span>
+            {level !== 'expert' && <span className="hint" id={`${id}-hint`}>{text.hint}</span>}
             <div className="field-controls">
               <textarea
                 id={id}
                 rows={2}
                 value={d.value}
-                aria-describedby={`${id}-hint`}
+                aria-describedby={level !== 'expert' ? `${id}-hint` : undefined}
                 onChange={(e) => setDraft({ ...draft, [f.key]: { ...d, value: e.target.value } })}
               />
               <select

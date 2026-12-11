@@ -1,8 +1,12 @@
 import { z } from 'zod';
 import {
-  ApiError, AuditEventDto, DossierFieldDto, ListItemDto, ProjectDetail, ProjectSummary, type ListKind,
+  AlignmentDto, ApiError, AuditEventDto, ChangeDto, DossierFieldDto, GuideDto, GuideVersionDto, ImportResult, ListItemDto, PertinenceDto,
+  ProjectDetail, ProjectSummary, ReviewDto, type ListKind,
 } from '../shared/api.ts';
-import type { DossierFieldKey, FieldStatus, HelpLevel } from '../shared/dossier.ts';
+import type { DossierFieldKey, EntryPoint, FieldStatus, HelpLevel } from '../shared/dossier.ts';
+import { CartridgeSummary } from '../shared/cartridge.ts';
+import type { GuideItemInput } from '../shared/guide.ts';
+import type { PertinenceAnswers } from '../shared/pertinence.ts';
 
 async function request<T extends z.ZodType>(schema: T, method: string, url: string, body?: unknown): Promise<z.infer<T>> {
   const res = await fetch(url, {
@@ -24,7 +28,8 @@ const Void = z.undefined();
 export const api = {
   listProjects: () => request(z.array(ProjectSummary), 'GET', '/api/projects'),
   getProject: (id: string) => request(ProjectDetail, 'GET', `/api/projects/${id}`),
-  createProject: (title: string) => request(ProjectDetail, 'POST', '/api/projects', { title }),
+  createProject: (title: string, entryPoint?: EntryPoint) => request(ProjectDetail, 'POST', '/api/projects', entryPoint ? { title, entryPoint } : { title }),
+  cartridges: () => request(z.array(CartridgeSummary), 'GET', '/api/cartridges'),
   updateProject: (id: string, patch: { title?: string; helpLevel?: HelpLevel }) =>
     request(ProjectDetail, 'PATCH', `/api/projects/${id}`, patch),
   deleteProject: (id: string, confirmTitle: string) => request(Void, 'DELETE', `/api/projects/${id}`, { confirmTitle }),
@@ -35,4 +40,20 @@ export const api = {
     request(ListItemDto, 'PATCH', `/api/projects/${id}/${kind}/${itemId}`, patch),
   deleteItem: (id: string, kind: ListKind, itemId: string) => request(Void, 'DELETE', `/api/projects/${id}/${kind}/${itemId}`),
   audit: (id: string) => request(z.array(AuditEventDto), 'GET', `/api/projects/${id}/audit`),
+  pertinence: (id: string) => request(z.array(PertinenceDto), 'GET', `/api/projects/${id}/pertinence`),
+  assess: (id: string, answers: PertinenceAnswers) => request(PertinenceDto, 'POST', `/api/projects/${id}/pertinence`, answers),
+  decidePertinence: (id: string, aid: string, decision: 'follow' | 'proceed_against', justification?: string) =>
+    request(PertinenceDto, 'POST', `/api/projects/${id}/pertinence/${aid}/decision`, justification ? { decision, justification } : { decision }),
+  guide: (id: string) => request(GuideDto, 'GET', `/api/projects/${id}/guide`),
+  version: (id: string, vid: string) => request(GuideVersionDto, 'GET', `/api/projects/${id}/guide/versions/${vid}`),
+  saveVersion: (id: string, items: GuideItemInput[], changeReason: string, parentVersionId: string | null) =>
+    request(GuideVersionDto, 'POST', `/api/projects/${id}/guide/versions`, { items, ...(changeReason.trim() ? { changeReason } : {}), parentVersionId }),
+  importDraft: (id: string, body: { text: string } | { filename: string; fileBase64: string }) =>
+    request(ImportResult, 'POST', `/api/projects/${id}/guide/import`, body),
+  matrix: (id: string, vid: string) => request(AlignmentDto, 'GET', `/api/projects/${id}/guide/versions/${vid}/matrix`),
+  latestReview: (id: string, vid: string) => request(ReviewDto.nullable(), 'GET', `/api/projects/${id}/guide/versions/${vid}/review`),
+  createReview: (id: string, vid: string) => request(ReviewDto, 'POST', `/api/projects/${id}/guide/versions/${vid}/review`),
+  decideChange: (id: string, cid: string, decision: 'accepted' | 'modified' | 'rejected', finalText?: string) =>
+    request(ChangeDto, 'PATCH', `/api/projects/${id}/guide/changes/${cid}`, finalText ? { decision, finalText } : { decision }),
+  applyReview: (id: string, rid: string) => request(GuideVersionDto, 'POST', `/api/projects/${id}/guide/reviews/${rid}/apply`),
 };

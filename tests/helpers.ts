@@ -22,3 +22,7 @@ export function makeTestApp(registry?: CartridgeRegistry) {
     },
   };
 }
+
+import { readdirSync } from 'node:fs';
+/** Versión de esquema esperada: número de migraciones en src/server/db/migrations. */
+export const LATEST_SCHEMA = readdirSync('src/server/db/migrations').filter((f) => /^\d{3}_.+\.sql$/.test(f)).length;

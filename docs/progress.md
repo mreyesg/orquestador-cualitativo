@@ -48,16 +48,60 @@
 
 Al rehacer las pruebas apareció un error real: el formulario del expediente se volvía a montar tras guardar y borraba la confirmación. Corregido.
 
-## Siguiente paso exacto
-Hito 2 · Diseño de entrevista (REQ-010 a 013, 040 a 042, 050 a 071; AC-020 a AC-028). Empezar por:
-1. Verificar los DOI y completar los resúmenes de `library.v1.json` (REQ-010).
-2. La evaluación de pertinencia con reglas deterministas (REQ-050, REQ-051).
+## Hito 2 · Diseño de entrevista — cerrado (2026-12-10)
 
-Al cerrar, usar `methodology-reviewer` y `ui-verifier`.
+**Hecho**
+- Biblioteca metodológica verificada: 7 fuentes `verified` y Castillo-Montoya (2016) `partially_verified`, con resúmenes propios (D-015, REQ-010).
+- Ayuda en tres niveles (guiado, asistido y experto) con preguntas socráticas en guiado. Cada texto tutorial cita una fuente de la biblioteca (REQ-011, REQ-042, D-016).
+- Cinco puntos de entrada declarados en el manifiesto del cartucho (v0.2.0). La pantalla «Contexto mínimo» pide solo los campos declarados y ofrece la revisión metodológica como opción (REQ-040, REQ-041, D-017).
+- Evaluación de pertinencia con reglas explícitas `pertinence-rules-1`. Continuar contra la recomendación exige justificación y queda en la bitácora (REQ-050 a REQ-052).
+- Guía:
+  - editor desde cero;
+  - importación de texto, `.md`, `.txt` y `.docx` (mammoth), con texto de origen conservado; preguntas, objetivos y campos extraídos quedan `pending`;
+  - versiones inmutables (migración 002);
+  - revisión con 13 criterios explícitos, detectores deterministas y diff lado a lado, donde cada cambio se acepta, edita o rechaza;
+  - versión revisada nueva, con la original intacta;
+  - matriz de alineación con duración estimada (REQ-060 a REQ-071, D-018 a D-020).
+- Análisis: Framework Method presentado como opción por defecto, con otros enfoques citados.
+- API nueva documentada en `docs/architecture.md`.
+
+**Verificación de cierre:** typecheck ✔, lint ✔, test ✔ (98 pruebas), e2e ✔ (16 pruebas, escritorio y móvil), screenshots ✔ (36 capturas revisadas), `acceptance --through 2` ✔ (AC-020 a AC-028 en passing).
+
+**Errores reales encontrados al cerrar**
+- Tras importar, los campos extraídos aparecían vacíos. Causa: `after()` en `ProjectPage` no esperaba la recarga del proyecto. Ahora la espera, y AC-027 lo comprueba.
+- Las e2e fallaban de forma intermitente con `ECONNREFUSED`: `tsx watch` reiniciaba el servidor al editar archivos. Ahora se usa `dev:e2e`, sin watch (D-022).
+
+**Revisión de methodology-reviewer:** sin bloqueos. Corregido:
+- atribuciones a Kallio sin respaldo: tablero, Sesiones (ahora Castillo-Montoya), y alternativas y límites de pertinencia, marcados como «criterio del proyecto, sin fuente»;
+- fuentes visibles por criterio y por advertencia en la revisión; los criterios `load`, `duration` y `ethics_access` aparecen como «fuente pendiente de verificación»;
+- estrategia analítica: atribución de «reflexivo» a 2021 y lista de fuentes con DOI;
+- referencia de Castillo-Montoya: volumen y páginas marcados pendientes;
+- formulaciones menos absolutas: resultados «Según tus respuestas…», «posible pregunta doble», causalidad «por sí solas»; el límite de causalidad ya no se añade con «Aún no lo sé»;
+- en un vacío de cobertura, la revisión indica si la pregunta de investigación está pendiente de confirmar.
+
+**Revisión de ui-verifier:** sin bloqueos. Corregido:
+- palabras partidas en tablas;
+- pestaña activa en subrutas;
+- contador de decisiones pendientes, que no se actualizaba en revisión ni en el tablero;
+- formulario de pertinencia vacío junto a un resultado (ahora se rellena con la última evaluación, y explica por qué «Evaluar» está deshabilitado);
+- bitácora sin detalle en las acciones nuevas;
+- identificador interno de reglas visible;
+- «Original» en los cambios de tipo añadir (ahora «Motivo»);
+- distintivo «Sin alertas» estirado;
+- contraste de botones deshabilitados.
+
+## Siguiente paso exacto
+Hito 3 · Protocolo y pilotaje (setting, protocolo, consentimiento editable, pilotaje, versiones; REQ-080 a REQ-082). Empezar por leer la sección del hito en `docs/spec.md` y los AC del hito 3 en `tests/acceptance.json`.
 
 ## Problemas abiertos
-- Fuentes metodológicas `pendiente de verificación` (hito 2).
 - Audio sintético: falta un TTS local (ver D-008).
 - Decisiones pendientes de la persona usuaria: proveedor real de IA, transcripción local con faster-whisper, idioma adicional.
-- `npm run screenshots` falló una vez en el proyecto móvil (justo después de la corrección del formulario) y no se reprodujo en 15 ejecuciones posteriores. No se añadieron reintentos. Si vuelve a ocurrir, revisar la traza en `test-results/`.
-- Sin informe axe en archivo: ui-verifier lo pidió. Valorar en el hito 2 escribir los resultados axe en `artifacts/axe/`.
+- Sin informe axe en archivo (`artifacts/axe/`): pendiente desde el hito 1.
+- Pendientes menores de las revisiones del hito 2:
+  - el detector de preguntas cerradas marca también las de cierre («¿Hay algo más…?») y las preguntas con sondeo como dobles: `detectRisks` no recibe el tipo de pregunta;
+  - la importación no avisa de preguntas de investigación casi duplicadas;
+  - minutos estimados vacíos en el editor frente a 6 en la matriz;
+  - panel de ayuda al final de páginas largas en móvil;
+  - «Guardar título» deshabilitado sin explicación;
+  - celdas vacías en la matriz móvil;
+  - `ethics_access` sin fuente en la biblioteca: si se quiere una, la persona usuaria debe aprobar añadirla.

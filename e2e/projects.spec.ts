@@ -10,6 +10,8 @@ test('AC-013 crear, editar y borrar con confirmación por título genera eventos
   // Crear
   await page.getByLabel(es.dashboard.createLabel).fill(title);
   await page.getByRole('button', { name: es.dashboard.createButton }).click();
+  await expect(page.getByRole('heading', { level: 1, name: es.onboarding.heading })).toBeVisible();
+  await page.getByRole('navigation', { name: es.nav.label }).getByRole('link', { name: es.nav.sections.diseno }).click();
   await expect(page.getByRole('heading', { level: 1, name: es.sections.diseno.heading })).toBeVisible();
   const projectId = /#\/p\/([0-9a-f-]{36})\//.exec(page.url())![1]!;
 
