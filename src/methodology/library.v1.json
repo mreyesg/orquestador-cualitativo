@@ -89,6 +89,28 @@
       "status": "verified",
       "verificationNote": "",
       "verifiedAt": "2026-12-10"
+    },
+    {
+      "id": "dempsey2016",
+      "short": "Dempsey et al. (2016)",
+      "reference": "Dempsey, L., Dowling, M., Larkin, P., & Murphy, K. (2016). Sensitive interviewing in qualitative research. Research in Nursing & Health, 39(6), 480-490.",
+      "doi": "10.1002/nur.21743",
+      "usage": "Ética de la entrevista sobre temas sensibles: preparación, formulación, cuidado de quien participa",
+      "summary": "Artículo metodológico sobre entrevistas cualitativas que tocan temas sensibles. Examina qué conviene prever antes y durante la entrevista: cómo se abordan los temas delicados, la relación con quien participa, la respuesta ante el malestar y el cuidado tanto de participantes como de quien investiga.",
+      "status": "verified",
+      "verificationNote": "Datos bibliográficos verificados en Crossref (autores, título, revista, año, volumen, número y páginas). Resumen redactado a partir del resumen publicado del artículo; pendiente de contraste con el texto completo por la persona usuaria.",
+      "verifiedAt": "2026-12-10"
+    },
+    {
+      "id": "hollomotz2018",
+      "short": "Hollomotz (2018)",
+      "reference": "Hollomotz, A. (2018). Successful interviews with people with intellectual disability. Qualitative Research, 18(2), 153-170.",
+      "doi": "10.1177/1468794117713810",
+      "usage": "Accesibilidad de las preguntas: adaptar lenguaje y formato a la población participante (estudiado con personas con discapacidad intelectual)",
+      "summary": "Sostiene que las personas con discapacidad intelectual pueden participar con éxito en entrevistas cualitativas si la entrevista se adapta a ellas, y discute cómo ajustar la formulación de las preguntas y el desarrollo de la conversación. Sus recomendaciones se refieren a esa población; extenderlas a otras requiere juicio.",
+      "status": "verified",
+      "verificationNote": "Datos bibliográficos verificados en Crossref (autores, título, revista, año, volumen, número y páginas). Resumen redactado a partir del resumen publicado del artículo; pendiente de contraste con el texto completo por la persona usuaria.",
+      "verifiedAt": "2026-12-10"
     }
   ]
 }

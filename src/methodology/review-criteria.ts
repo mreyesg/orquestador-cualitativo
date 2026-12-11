@@ -24,5 +24,5 @@ export const REVIEW_CRITERIA: ReviewCriterion[] = [
   { id: 'flow', sourceIds: ['castillo2016'], detector: 'order' },
   { id: 'duration', sourceIds: ['castillo2016'], detector: 'duration', sourcePending: true },
   { id: 'analysis_fit', sourceIds: ['gale2013', 'braun2022'], detector: null },
-  { id: 'ethics_access', sourceIds: [], detector: null, sourcePending: true },
+  { id: 'ethics_access', sourceIds: ['dempsey2016', 'hollomotz2018'], detector: null },
 ];

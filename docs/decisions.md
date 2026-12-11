@@ -79,3 +79,10 @@ Las capacidades nuevas del manifiesto (`design.assess_pertinence`, `guide.*`) se
 
 ## D-022 · Servidor sin recarga en e2e
 `npm run e2e` arranca con `dev:e2e` (`tsx` sin `watch`). Con `tsx watch`, editar un archivo durante una ejecución reiniciaba el servidor y producía fallos `ECONNREFUSED` ajenos a la aplicación.
+
+## D-023 · Fuentes para el criterio «Ética y accesibilidad»
+Hasta ahora el criterio `ethics_access` no tenía fuente en la biblioteca (revisión metodológica del hito 2). Con aprobación de la persona usuaria (2026-12-10) se añaden dos fuentes:
+- **Dempsey et al. (2016)**, `10.1002/nur.21743`: entrevistas sobre temas sensibles.
+- **Hollomotz (2018)**, `10.1177/1468794117713810`: adaptar la entrevista para que sea accesible. Se estudió con personas con discapacidad intelectual, y su resumen lo indica.
+
+Ambas se verificaron en Crossref: autores, título, revista, año, volumen, número y páginas. Los resúmenes se redactaron a partir de los resúmenes publicados y quedan pendientes de contrastar con el texto completo (`verificationNote`). Se descartaron Guillemin y Gillam (2004), Allmark et al. (2009) y Elmir et al. (2011): son más generales o se refieren más al protocolo que a la formulación de preguntas. Guillemin y Gillam podría servir en el hito 3 (protocolo).

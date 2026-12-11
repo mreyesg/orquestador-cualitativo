@@ -90,6 +90,8 @@ Al rehacer las pruebas apareció un error real: el formulario del expediente se 
 - distintivo «Sin alertas» estirado;
 - contraste de botones deshabilitados.
 
+**Después del cierre:** con aprobación de la persona usuaria se añadieron Dempsey et al. (2016) y Hollomotz (2018) como fuentes del criterio «Ética y accesibilidad» (D-023). Ahora la biblioteca tiene 10 fuentes.
+
 ## Siguiente paso exacto
 Hito 3 · Protocolo y pilotaje (setting, protocolo, consentimiento editable, pilotaje, versiones; REQ-080 a REQ-082). Empezar por leer la sección del hito en `docs/spec.md` y los AC del hito 3 en `tests/acceptance.json`.
 
@@ -104,4 +106,3 @@ Hito 3 · Protocolo y pilotaje (setting, protocolo, consentimiento editable, pil
   - panel de ayuda al final de páginas largas en móvil;
   - «Guardar título» deshabilitado sin explicación;
   - celdas vacías en la matriz móvil;
-  - `ethics_access` sin fuente en la biblioteca: si se quiere una, la persona usuaria debe aprobar añadirla.

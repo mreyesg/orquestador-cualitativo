@@ -50,6 +50,10 @@ test('AC-020 cada contenido tutorial visible muestra una fuente de la biblioteca
     expect(ids.length, `criterios ${level}`).toBeGreaterThan(0);
     for (const id of ids) expect(known.has(id!), `${id} en criterios`).toBe(true);
   }
+  // Cada criterio muestra sus propias fuentes; «Ética y accesibilidad» tiene fuente en la biblioteca.
+  const ethics = page.locator('main li[data-criterion="ethics_access"] [data-criterion-sources]');
+  await expect(ethics).toHaveAttribute('data-criterion-sources', 'dempsey2016 hollomotz2018');
+  await expect(ethics).not.toContainText(es.review.sourcePending);
   await deleteProjectViaApi(request, project);
 });
 
