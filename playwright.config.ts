@@ -1,6 +1,9 @@
 import { defineConfig, devices } from '@playwright/test';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 
-// Puertos propios para pruebas, separados de `npm run dev` (5173/3001), y datos en data/test-e2e.
+// Puertos propios para pruebas, separados de `npm run dev` (5173/3001), y una carpeta de datos
+// temporal nueva en cada ejecución: las pruebas nunca tocan data/ ni dependen de ejecuciones previas.
 export const E2E_CLIENT_PORT = 5273;
 export const E2E_API_PORT = 3101;
 
@@ -17,8 +20,8 @@ export default defineConfig({
   webServer: {
     command: 'npm run dev',
     url: `http://127.0.0.1:${E2E_CLIENT_PORT}/api/health`,
-    reuseExistingServer: !process.env.CI,
+    reuseExistingServer: false,
     timeout: 60_000,
-    env: { PORT: String(E2E_API_PORT), CLIENT_PORT: String(E2E_CLIENT_PORT), DATA_DIR: 'data/test-e2e' },
+    env: { PORT: String(E2E_API_PORT), CLIENT_PORT: String(E2E_CLIENT_PORT), DATA_DIR: process.env.E2E_DATA_DIR ?? (process.env.E2E_DATA_DIR = join(tmpdir(), `orq-e2e-${Date.now()}`)) },
   },
 });

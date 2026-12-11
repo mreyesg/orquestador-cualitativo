@@ -2,19 +2,44 @@ import Fastify, { type FastifyInstance } from 'fastify';
 import type { Db } from './db/index.ts';
 import { schemaVersion } from './db/index.ts';
 import type { HealthResponse } from '../shared/dossier.ts';
+import type { ApiError } from '../shared/api.ts';
+import type { CartridgeSummary } from '../shared/cartridge.ts';
+import type { CartridgeRegistry } from './cartridges/registry.ts';
+import { createProductionRegistry } from '../cartridges/index.ts';
+import type { StorageAdapter } from './storage/index.ts';
+import { UnsafePathError } from './storage/paths.ts';
+import { ConflictError, NotFoundError } from './repositories/projects.ts';
+import { ValidationError } from './routes/validation.ts';
+import { projectRoutes } from './routes/projects.ts';
 
 export interface AppDeps {
   db: Db;
+  storage: StorageAdapter;
+  registry?: CartridgeRegistry;
   logger?: boolean;
 }
 
-export function buildApp({ db, logger = false }: AppDeps): FastifyInstance {
+export function buildApp({ db, storage, registry = createProductionRegistry(), logger = false }: AppDeps): FastifyInstance {
   const app = Fastify({ logger });
 
-  app.get('/api/health', async (): Promise<HealthResponse> => ({
-    status: 'ok',
-    schemaVersion: schemaVersion(db),
-  }));
+  app.setErrorHandler((err, _req, reply) => {
+    const send = (code: number, body: ApiError) => reply.code(code).send(body);
+    if (err instanceof ValidationError) return send(400, { error: err.message, issues: err.issues });
+    if (err instanceof UnsafePathError) return send(400, { error: err.message });
+    if (err instanceof NotFoundError) return send(404, { error: err.message });
+    if (err instanceof ConflictError) return send(409, { error: err.message });
+    const status = (err as { statusCode?: number }).statusCode;
+    if (status && status >= 400 && status < 500) return send(status, { error: (err as Error).message });
+    app.log.error(err);
+    return send(500, { error: 'Error interno del servidor' });
+  });
 
+  app.get('/api/health', async (): Promise<HealthResponse> => ({ status: 'ok', schemaVersion: schemaVersion(db) }));
+
+  app.get('/api/cartridges', async (): Promise<CartridgeSummary[]> =>
+    registry.list().map(({ manifest: m }) => ({ id: m.id, name: m.name, version: m.version, family: m.family, purpose: m.purpose })),
+  );
+
+  projectRoutes(app, db, storage);
   return app;
 }

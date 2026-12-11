@@ -1,51 +1,98 @@
-import { useEffect, useState } from 'react';
-import { es } from '../i18n/es.ts';
-import { HealthResponse } from '../shared/dossier.ts';
+import { useCallback, useEffect, useState } from 'react';
+import { es, type HelpKey } from '../i18n/es.ts';
+import type { ProjectSummary } from '../shared/api.ts';
+import { api } from './api.ts';
+import { SECTIONS, href, useRoute } from './router.ts';
+import { Dashboard } from './pages/Dashboard.tsx';
+import { ProjectPage } from './pages/ProjectPage.tsx';
+import { HelpPanel } from './components/HelpPanel.tsx';
 
-type Health = { state: 'checking' } | { state: 'ok'; schemaVersion: number } | { state: 'error' };
+const HELP_KEY = 'orq.helpOpen';
+const LAST_PROJECT = 'orq.lastProject';
 
 export function App() {
-  const [health, setHealth] = useState<Health>({ state: 'checking' });
+  const route = useRoute();
+  const [projects, setProjects] = useState<ProjectSummary[] | null>(null);
+  const [loadError, setLoadError] = useState(false);
+  const [helpOpen, setHelpOpen] = useState(() => localStorage.getItem(HELP_KEY) !== 'closed');
+
+  const [version, setVersion] = useState(0);
 
   useEffect(() => {
     let cancelled = false;
-    fetch('/api/health')
-      .then((r) => r.json())
-      .then((json: unknown) => {
-        const parsed = HealthResponse.parse(json);
-        if (!cancelled) setHealth({ state: 'ok', schemaVersion: parsed.schemaVersion });
+    api
+      .listProjects()
+      .then((list) => {
+        if (cancelled) return;
+        setProjects(list);
+        setLoadError(false);
       })
       .catch(() => {
-        if (!cancelled) setHealth({ state: 'error' });
+        if (!cancelled) setLoadError(true);
       });
     return () => {
       cancelled = true;
     };
+  }, [version]);
+
+  const refresh = useCallback(async () => {
+    setVersion((v) => v + 1);
   }, []);
+
+  useEffect(() => {
+    if (route.name === 'section') localStorage.setItem(LAST_PROJECT, route.projectId);
+  }, [route]);
+
+  const toggleHelp = (open: boolean) => {
+    setHelpOpen(open);
+    localStorage.setItem(HELP_KEY, open ? 'open' : 'closed');
+  };
+
+  // Proyecto activo para la navegación: el de la ruta, si no el último abierto, si no el más reciente.
+  const lastId = localStorage.getItem(LAST_PROJECT);
+  const active =
+    route.name === 'section'
+      ? projects?.find((p) => p.id === route.projectId)
+      : projects?.find((p) => p.id === lastId) ?? projects?.[0];
+  const helpKey: HelpKey = route.name === 'section' ? route.section : 'dashboard';
 
   return (
     <>
-      <div className="prototype-notice" role="note">
-        {es.prototypeNotice}
-      </div>
+      <a className="skip-link" href="#main">{es.app.skipToContent}</a>
+      <div className="prototype-notice" role="note">{es.prototypeNotice}</div>
       <header className="app-header">
-        <h1>{es.app.name}</h1>
+        <a className="app-name" href={href.dashboard()}>{es.app.name}</a>
+        {!helpOpen && (
+          <button type="button" className="link-button" onClick={() => toggleHelp(true)}>{es.help.open}</button>
+        )}
       </header>
-      <main className="app-main">
-        <p className="tagline">{es.app.tagline}</p>
-        <section aria-labelledby="status-heading">
-          <h2 id="status-heading">{es.status.heading}</h2>
-          <p data-testid="health" aria-live="polite">
-            {health.state === 'checking' && es.status.checking}
-            {health.state === 'ok' && es.status.ok(health.schemaVersion)}
-            {health.state === 'error' && es.status.error}
-          </p>
-        </section>
-        <section aria-labelledby="stage-heading">
-          <h2 id="stage-heading">{es.buildStage.heading}</h2>
-          <p>{es.buildStage.body}</p>
-        </section>
-      </main>
+      <nav className="app-nav" aria-label={es.nav.label}>
+        <ul>
+          <li>
+            <a href={href.dashboard()} aria-current={route.name === 'dashboard' ? 'page' : undefined}>{es.nav.projects}</a>
+          </li>
+          {active &&
+            SECTIONS.map((s) => (
+              <li key={s}>
+                <a href={href.section(active.id, s)} aria-current={route.name === 'section' && route.section === s ? 'page' : undefined}>
+                  {es.nav.sections[s]}
+                </a>
+              </li>
+            ))}
+        </ul>
+        <p className="nav-context">{active ? es.nav.activeProject(active.title) : es.nav.noProject}</p>
+      </nav>
+      <div className={helpOpen ? 'layout with-help' : 'layout'}>
+        <main id="main" tabIndex={-1}>
+          {loadError && <p role="alert" className="error">{es.status.error}</p>}
+          {route.name === 'dashboard' ? (
+            <Dashboard projects={projects} onChanged={refresh} />
+          ) : (
+            <ProjectPage key={route.projectId} projectId={route.projectId} section={route.section} onChanged={refresh} />
+          )}
+        </main>
+        {helpOpen && <HelpPanel helpKey={helpKey} onClose={() => toggleHelp(false)} />}
+      </div>
     </>
   );
 }

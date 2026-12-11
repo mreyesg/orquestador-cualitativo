@@ -35,9 +35,30 @@ Migraciones en `src/server/db/migrations/NNN_*.sql`, aplicadas en orden al abrir
   - `instrument_versions` y `transcript_segments` no admiten actualización del contenido: los cambios crean versiones nuevas.
   - `ai_suggestions` exige que el estado `suggested` vaya sin fecha de decisión y que cualquier otro estado la tenga.
 
-## Adaptadores (interfaces explícitas, a partir del hito 1)
+## API (hito 1)
 
-`StorageAdapter`, `TranscriptionProvider` (`manual`, `local_whisper` opcional, `remote` desactivado), `AiProvider` (`DemoProvider` determinista; proveedor real solo en el servidor y por variables de entorno), `DocumentImporter` (`mammoth` para .docx).
+Todas las entradas se validan con Zod (`src/shared/api.ts`, REQ-131). Errores: 400 validación o ruta insegura, 404 no existe, 409 confirmación incorrecta.
+
+| Método y ruta | Uso |
+|---|---|
+| `GET /api/health` | Estado y versión del esquema |
+| `GET /api/cartridges` | Cartuchos de producción registrados |
+| `GET/POST /api/projects` | Tablero (con indicadores) y creación |
+| `GET/PATCH/DELETE /api/projects/:id` | Expediente, título o nivel de ayuda, borrado con `confirmTitle` |
+| `PUT /api/projects/:id/fields` | Campos del expediente con estado |
+| `POST/PATCH/DELETE /api/projects/:id/(research-questions\|objectives)[/:itemId]` | Preguntas y objetivos |
+| `GET /api/projects/:id/audit` | Bitácora (también tras borrar el proyecto) |
+
+## Cartuchos (hito 1)
+
+- `src/shared/cartridge.ts`: esquema `CartridgeManifest` y `CORE_VERSION`.
+- `src/server/cartridges/registry.ts`: `CartridgeRegistry` valida al registrar (REQ-021).
+- `src/server/cartridges/context.ts`: `CartridgeContext`, acceso al expediente limitado a lo declarado.
+- `src/cartridges/`: cartuchos de producción (solo `semi_structured_interview`). El cartucho ficticio vive en `tests/fixtures/cartridges/`.
+
+## Adaptadores
+
+`StorageAdapter` (implementado: `LocalStorageAdapter`, rutas protegidas por `resolveProjectPath`), `TranscriptionProvider` (`manual`, `local_whisper` opcional, `remote` desactivado), `AiProvider` (`DemoProvider` determinista; proveedor real solo en el servidor y por variables de entorno), `DocumentImporter` (`mammoth` para .docx).
 
 ## Contrato de cartuchos (hito 1)
 

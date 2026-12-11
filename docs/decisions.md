@@ -13,7 +13,7 @@ Migraciones `.sql` numeradas y consultas preparadas con `better-sqlite3`. **Moti
 Triggers impiden modificar `audit_events`, el contenido de `instrument_versions` y el texto o los tiempos de `transcript_segments`. `audit_events` no tiene clave foránea a `projects`, para conservar la historia tras borrar un proyecto. **Motivo:** las reglas «nunca sobrescribas» y «toda acción produce bitácora» no dependen solo del código de la aplicación.
 
 ## D-005 · Dos procesos en desarrollo; puertos aislados para e2e
-`npm run dev` usa `concurrently` (Fastify en 3001, Vite en 5173 con proxy `/api`). Playwright arranca su propia instancia en 3101/5273 con `DATA_DIR=data/test-e2e`, para no tocar los datos de desarrollo.
+`npm run dev` usa `concurrently` (Fastify en 3001, Vite en 5173 con proxy `/api`). Playwright arranca su propia instancia en 3101/5273. Desde el hito 1, cada ejecución usa una carpeta de datos temporal nueva en el directorio temporal del sistema (`orq-e2e-<marca>`), así que las pruebas nunca tocan `data/` y no hace falta borrar nada entre ejecuciones. `reuseExistingServer` está desactivado para no reutilizar por error un servidor con datos de desarrollo.
 
 ## D-006 · Alcance de la prueba AC-001
 La prueba Vitest de AC-001 comprueba que los ocho scripts existen y ejecuta `typecheck`, `lint` y `seed:demo`. No ejecuta `e2e`, `screenshots` ni `acceptance` desde Vitest porque `acceptance` invoca a Vitest (sería circular) y e2e levanta servidores. El código de salida 0 de esos tres scripts se verifica en la verificación de cierre de cada hito (registrada en `docs/progress.md`).
@@ -23,3 +23,35 @@ El campo `test` de cada AC es una ruta (`tests/...` → Vitest, `e2e/...` → Pl
 
 ## D-008 · Entorno detectado
 Python 3.14.4 y ffmpeg 8.1 disponibles. `espeak-ng` no está instalado: el audio sintético de REQ-140 se resolverá en el hito 7 (Piper, instalación de espeak-ng con autorización, o archivo de prueba sin voz humana documentado). Hay acceso a la red para npm.
+
+## D-009 · Contrato de cartuchos (hito 1)
+`CartridgeManifest` (Zod, `src/shared/cartridge.ts`) es estricto: rechaza claves desconocidas. El registro (`src/server/cartridges/registry.ts`) también rechaza:
+- fuentes que no están en la biblioteca;
+- capacidades sin acción y acciones no declaradas;
+- ids duplicados;
+- incompatibilidad con la versión del núcleo (`CORE_VERSION = 0.1.0`, rangos `^X.Y.Z`);
+- dependencias de cartuchos con versión incompatible.
+
+Los cartuchos acceden al expediente mediante `CartridgeContext`, que solo permite leer y escribir los campos declarados en `reads.fields` y `writes.fields`. Cada escritura queda en la bitácora con `actor_label = cartridge:<id>`.
+
+El manifiesto de `semi_structured_interview` declara solo capacidades ya implementadas: `context.missing_inputs` en este hito. Añadirá más en cada hito.
+
+## D-010 · Navegación y secciones sin función todavía
+REQ-043 exige la navegación Diseño, Guía, Protocolo, Sesiones, Datos, Análisis e Informe desde el hito 1, pero CLAUDE.md prohíbe botones vacíos y funciones falsas. Resolución:
+- cada sección muestra los campos del expediente que le corresponden, editables y con estado (Protocolo: ética y autorización; Sesiones: población, muestra y reclutamiento; Datos: fuentes y técnicas);
+- donde todavía no hay entidades, aparece un estado vacío descriptivo («aún no tiene guías…»), sin botones de acciones futuras;
+- Informe muestra la bitácora del proyecto.
+
+La navegación por secciones aparece cuando existe al menos un proyecto. El proyecto activo es el de la ruta, si no el último abierto, si no el más reciente.
+
+## D-011 · Sin botón «Importar» en el tablero (todavía)
+REQ-043 menciona «crear/importar». La importación de un expediente JSON es REQ-124 (hito 6). Mostrar el botón antes sería una función falsa. Se añade en el hito 6.
+
+## D-012 · Biblioteca metodológica mínima adelantada
+El panel de ayuda (REQ-043) debe citar fuentes (REQ-011). Por eso `src/methodology/library.v1.json` se crea ya con las 8 fuentes de `docs/methodology-sources.md`: referencia, DOI, uso y estado `pending_verification`. El campo `summary` queda vacío. Los resúmenes y la verificación de DOI son tarea del hito 2. La interfaz muestra «pendiente de verificación» junto a cada fuente.
+
+## D-013 · Bitácora consultable tras el borrado
+`GET /api/projects/:id/audit` no exige que el proyecto exista: la bitácora sobrevive al borrado (D-004). La e2e de AC-013 lo usa para comprobar el evento `project.deleted`.
+
+## D-014 · Decisiones pendientes
+`pendingDecisions` = sugerencias de IA en `suggested` + cambios propuestos en `pending` + campos del expediente, preguntas de investigación y objetivos en estado `pending` (ajustado tras la revisión de ui-verifier, para que coincida con lo que se ve en pantalla). Es un recordatorio, no un bloqueo.

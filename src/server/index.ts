@@ -1,11 +1,12 @@
 import { join } from 'node:path';
 import { loadConfig } from './config.ts';
 import { openDatabase } from './db/index.ts';
+import { LocalStorageAdapter } from './storage/index.ts';
 import { buildApp } from './app.ts';
 
 const config = loadConfig();
 const db = openDatabase(join(config.dataDir, 'app.sqlite'));
-const app = buildApp({ db, logger: true });
+const app = buildApp({ db, storage: new LocalStorageAdapter(config.dataDir), logger: true });
 
 const shutdown = async () => {
   await app.close();

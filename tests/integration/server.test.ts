@@ -1,19 +1,18 @@
 import { describe, expect, it } from 'vitest';
-import { buildApp } from '../../src/server/app.ts';
 import { loadConfig } from '../../src/server/config.ts';
-import { openDatabase } from '../../src/server/db/index.ts';
 import { HealthResponse } from '../../src/shared/dossier.ts';
+import { makeTestApp } from '../helpers.ts';
 
-describe('servidor (hito 0)', () => {
+describe('servidor', () => {
   it('GET /api/health responde con la versión del esquema', async () => {
-    const app = buildApp({ db: openDatabase(':memory:') });
-    const res = await app.inject({ method: 'GET', url: '/api/health' });
+    const t = makeTestApp();
+    const res = await t.app.inject({ method: 'GET', url: '/api/health' });
     expect(res.statusCode).toBe(200);
     expect(HealthResponse.parse(res.json())).toEqual({ status: 'ok', schemaVersion: 1 });
-    await app.close();
+    await t.close();
   });
 
-  it('escucha en 127.0.0.1 por defecto (REQ-135)', () => {
+  it('REQ-135 escucha en 127.0.0.1 por defecto', () => {
     expect(loadConfig({}).host).toBe('127.0.0.1');
   });
 });

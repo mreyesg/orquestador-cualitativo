@@ -21,7 +21,7 @@
       "test": "tests/integration/scripts.test.ts",
       "status": "passing",
       "skip_reason": "",
-      "last_verified": "2026-12-11T01:13:42.821Z"
+      "last_verified": "2026-12-11T01:30:28.497Z"
     },
     {
       "id": "AC-010",
@@ -33,10 +33,10 @@
         "REQ-021",
         "REQ-022"
       ],
-      "test": "",
-      "status": "pending",
+      "test": "tests/unit/cartridge-registry.test.ts",
+      "status": "passing",
       "skip_reason": "",
-      "last_verified": ""
+      "last_verified": "2026-12-11T01:30:28.497Z"
     },
     {
       "id": "AC-011",
@@ -47,10 +47,10 @@
         "REQ-022",
         "REQ-003"
       ],
-      "test": "",
-      "status": "pending",
+      "test": "tests/integration/cartridge-dossier.test.ts",
+      "status": "passing",
       "skip_reason": "",
-      "last_verified": ""
+      "last_verified": "2026-12-11T01:30:28.497Z"
     },
     {
       "id": "AC-012",
@@ -61,10 +61,10 @@
         "REQ-031",
         "REQ-032"
       ],
-      "test": "",
-      "status": "pending",
+      "test": "tests/unit/indicator.test.ts",
+      "status": "passing",
       "skip_reason": "",
-      "last_verified": ""
+      "last_verified": "2026-12-11T01:30:28.497Z"
     },
     {
       "id": "AC-013",
@@ -75,10 +75,10 @@
         "REQ-030",
         "REQ-134"
       ],
-      "test": "",
-      "status": "pending",
+      "test": "e2e/projects.spec.ts",
+      "status": "passing",
       "skip_reason": "",
-      "last_verified": ""
+      "last_verified": "2026-12-11T01:30:28.497Z"
     },
     {
       "id": "AC-014",
@@ -88,10 +88,10 @@
       "requirements": [
         "REQ-132"
       ],
-      "test": "",
-      "status": "pending",
+      "test": "tests/unit/paths.test.ts",
+      "status": "passing",
       "skip_reason": "",
-      "last_verified": ""
+      "last_verified": "2026-12-11T01:30:28.497Z"
     },
     {
       "id": "AC-015",
@@ -102,10 +102,10 @@
         "REQ-043",
         "REQ-044"
       ],
-      "test": "",
-      "status": "pending",
+      "test": "e2e/dashboard.spec.ts",
+      "status": "passing",
       "skip_reason": "",
-      "last_verified": ""
+      "last_verified": "2026-12-11T01:30:28.497Z"
     },
     {
       "id": "AC-020",

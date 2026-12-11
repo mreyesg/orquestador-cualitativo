@@ -1,0 +1,24 @@
+import { mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { buildApp } from '../src/server/app.ts';
+import type { CartridgeRegistry } from '../src/server/cartridges/registry.ts';
+import { openDatabase } from '../src/server/db/index.ts';
+import { LocalStorageAdapter } from '../src/server/storage/index.ts';
+
+/** App con base en memoria y carpeta de datos temporal propia de la prueba. */
+export function makeTestApp(registry?: CartridgeRegistry) {
+  const dataDir = mkdtempSync(join(tmpdir(), 'orq-test-'));
+  const db = openDatabase(':memory:');
+  const app = buildApp({ db, storage: new LocalStorageAdapter(dataDir), ...(registry ? { registry } : {}) });
+  return {
+    app,
+    db,
+    dataDir,
+    async close() {
+      await app.close();
+      db.close();
+      rmSync(dataDir, { recursive: true, force: true });
+    },
+  };
+}
