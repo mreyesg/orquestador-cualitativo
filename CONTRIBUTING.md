@@ -1,13 +1,13 @@
 # Cómo colaborar
 
-Este repositorio es un prototipo de investigación cualitativa que desarrollamos entre varias personas. Estas reglas existen para que el trabajo de cada quien no pise el de los demás y para que `main` funcione siempre.
+Este repositorio es un prototipo de investigación cualitativa. Lo mantiene @mreyesg, que decide qué cambios entran en `main`. Las demás personas del equipo participan sobre todo **explorando la aplicación, leyendo el código y comentando**; también pueden proponer cambios.
 
 ## 1. Preparación (una vez)
 
-Requisitos: Node 24 (ver `.nvmrc`; funciona desde Node 20), git y una cuenta de GitHub con acceso de escritura al repositorio.
+Requisitos: Node 24 (ver `.nvmrc`; funciona desde Node 20) y git.
 
 ```sh
-git clone git@github.com:mreyesg/orquestador-cualitativo.git
+git clone https://github.com/mreyesg/orquestador-cualitativo.git
 cd orquestador-cualitativo
 npm install
 npx playwright install chromium
@@ -15,41 +15,36 @@ npm run seed:demo
 npm run dev            # http://127.0.0.1:5173
 ```
 
-Lee `CLAUDE.md` (reglas permanentes del proyecto) y `README.md` antes del primer cambio. La especificación completa está en `docs/spec.md`.
+Para conocer la aplicación, recorre el proyecto de demostración y lee, en este orden: `README.md`, `CLAUDE.md` (reglas permanentes), `docs/architecture.md` y `docs/spec.md` (requisitos `REQ-xxx`). Las decisiones de diseño y sus motivos están en `docs/decisions.md`.
 
-## 2. Flujo de trabajo
+## 2. Cómo participar
 
-`main` está protegida: nadie sube cambios directamente, ni siquiera quien administra el repositorio. Todo cambio entra por pull request.
+### Comentar, preguntar y proponer
 
-1. **Antes de empezar**, abre o elige un *issue* y asígnatelo. Así los demás saben en qué trabajas y evitamos hacer lo mismo dos veces.
-2. **Actualiza `main` y crea una rama**:
+- **Issues**: abre uno con la plantilla **Error** si algo no funciona, o **Propuesta** si tienes una idea. Para dudas sobre cómo funciona algo, usa un issue con la etiqueta `pregunta`.
+- **Pull requests**: puedes comentar cualquier pull request abierto, línea por línea si quieres. Es una buena forma de aprender cómo está hecha la aplicación.
 
-   ```sh
-   git switch main
-   git pull
-   git switch -c tipo/descripcion-corta
-   ```
+### Proponer un cambio de código
 
-   Tipos: `feat/` (función nueva), `fix/` (corrección), `docs/`, `test/`, `refactor/`, `chore/` (dependencias, configuración). Ejemplo: `fix/matriz-movil-valores-vacios`.
-3. **Haz commits pequeños y descriptivos**, en español, en imperativo: «Corregir valores vacíos de la matriz en móvil». Un commit debe dejar el proyecto compilando.
-4. **Antes de abrir el pull request**, ejecuta en local:
+Las personas colaboradoras no suben ramas al repositorio principal; trabajan en una copia propia (*fork*):
+
+1. Pulsa **Fork** en GitHub y clona tu copia.
+2. Crea una rama: `git switch -c tipo/descripcion-corta`. Tipos: `feat/` (función nueva), `fix/` (corrección), `docs/`, `test/`, `refactor/`, `chore/` (dependencias, configuración).
+3. Haz commits pequeños y descriptivos, en español, en imperativo: «Corregir valores vacíos de la matriz en móvil».
+4. Antes de abrir el pull request, ejecuta:
 
    ```sh
    npm run typecheck && npm run lint && npm test && npm run e2e
    ```
 
    Si tocaste la interfaz, ejecuta también `npm run screenshots` y revisa las imágenes de `artifacts/screenshots/` (escritorio y móvil).
-5. **Sube la rama y abre el pull request**:
+5. Sube la rama a tu fork y abre el pull request hacia `mreyesg/orquestador-cualitativo`. Completa la plantilla y enlaza el issue con `Closes #número`.
 
-   ```sh
-   git push -u origin tipo/descripcion-corta
-   ```
+La integración continua (CI) ejecuta las mismas verificaciones en GitHub. @mreyesg revisa el pull request y decide si se fusiona.
 
-   Completa la plantilla. Enlaza el issue con `Closes #número`.
-6. **Revisión**: hace falta la aprobación de al menos otra persona y que la integración continua (CI) esté en verde. Los cambios en archivos sensibles (`CLAUDE.md`, `.claude/`, `.github/`, `docs/spec.md`, `docs/methodology-sources.md`) requieren además la aprobación de quien mantiene el repositorio.
-7. **Fusión**: con *squash and merge*. La rama se borra sola al fusionar.
+### Cómo entran los cambios en `main`
 
-Si `main` avanzó mientras trabajabas, integra los cambios con `git merge main` en tu rama (no reescribas el historial de una rama ya compartida) y vuelve a ejecutar las verificaciones.
+`main` está protegida: todo cambio entra por pull request con la CI en verde y se fusiona con *squash and merge*. No se permiten pushes forzados.
 
 ## 3. Reglas del proyecto que no se negocian
 
@@ -65,7 +60,7 @@ Están completas en `CLAUDE.md`. Las más fáciles de olvidar:
 
 ## 4. Documentos compartidos y numeración
 
-Varias personas editan los mismos documentos, así que:
+Si propones un cambio que toca estos documentos:
 
 - **`docs/decisions.md`**: añade tu decisión al final con el siguiente número `D-xxx` libre en tu rama. Si al integrar `main` otra persona ya usó ese número, renumera la tuya (la última en fusionarse cede).
 - **Requisitos (`REQ-xxx`) y criterios de aceptación (`AC-xxx`)**: la misma regla. Cita el ID en el nombre de la prueba y en `tests/acceptance.json`.
