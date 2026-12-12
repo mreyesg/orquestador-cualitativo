@@ -233,3 +233,9 @@ La migración 005 protegía `transcript_id` de `ai_suggestions` con el trigger d
 - Ahora `dev:e2e` compila el cliente (`vite build --outDir dist/e2e`) y arranca solo Fastify. Con `CLIENT_DIR`, Fastify sirve esos archivos desde el mismo puerto que la API (3101), sin proxy (`src/server/static.ts`).
 - El servicio estático solo se activa con esa variable, no sale de la carpeta indicada, devuelve `index.html` para cualquier otra ruta y nunca tapa `/api`. Tiene prueba de integración.
 - `npm run dev` no cambia: Vite en 5173 con proxy a 3001. Sustituye lo dicho sobre los puertos de e2e en D-005 y sobre `--bypass-lock` en D-032: e2e ya no lanza Vite y no choca con `npm run dev`.
+
+## D-047 · Colaboración en GitHub
+- Repositorio público `mreyesg/orquestador-cualitativo`. Lo mantiene una sola persona; las personas colaboradoras tienen permiso Triage (issues y comentarios) y proponen código desde un fork. Detalle en `CONTRIBUTING.md`.
+- `main` protegida: pull request y check `verificar` (CI) obligatorios, sin aprobaciones requeridas para que el mantenimiento no dependa de terceros; sin push forzado ni borrado. Solo *squash and merge*.
+- La CI ejecuta las cuatro verificaciones de CLAUDE.md en Ubuntu con Node 24 (`.nvmrc`). Las capturas no se generan en CI: se revisan en local cuando cambia la interfaz.
+- Numeración compartida (`D-xxx`, `REQ-xxx`, `AC-xxx`, migraciones): el siguiente número libre en `main`; si choca al integrar, renumera el último en fusionarse.

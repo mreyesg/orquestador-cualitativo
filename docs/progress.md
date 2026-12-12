@@ -318,8 +318,24 @@ Al rehacer las pruebas apareció un error real: el formulario del expediente se 
 - el área de los botones de tiempo;
 - márgenes en «Por revisar» y en la línea de estado.
 
+## Publicación en GitHub y trabajo en equipo (2026-12-12)
+
+**Hecho**
+- Repositorio público `mreyesg/orquestador-cualitativo` con remoto `origin`; se integró el commit inicial de GitHub (LICENSE MIT).
+- `CONTRIBUTING.md`: @mreyesg mantiene el repositorio; las personas colaboradoras observan, abren issues, comentan pull requests y proponen código desde un fork.
+- CI (`.github/workflows/ci.yml`, job `verificar`): typecheck, lint, pruebas y e2e en Ubuntu en cada pull request y push a `main`.
+- Plantillas de pull request e issues (Error, Propuesta); etiquetas `error`, `propuesta`, `pregunta`; `CODEOWNERS` pide revisión a @mreyesg.
+- Protección de `main`: pull request obligatorio sin aprobaciones requeridas, check `verificar` obligatorio, conversaciones resueltas, sin push forzado ni borrado. El administrador puede saltarla (`enforce_admins: false`).
+- Repositorio: solo *squash and merge*; la rama se borra al fusionar.
+- `CLAUDE.md`: sección «Trabajo en equipo» (trabajar en ramas, numeración compartida, sin rebase).
+
+**Pendiente**
+- Invitar a las tres personas colaboradoras con permiso **Triage** (`gh api -X PUT repos/mreyesg/orquestador-cualitativo/collaborators/USUARIO -f permission=triage`). Falta conocer sus usuarios de GitHub.
+- Borrar la carpeta `kit/orquestador-cualitativo/` (clon accidental, sin seguimiento en git) cuando el proceso que tiene abierta su `data/app.sqlite` se haya cerrado.
+- `.claude/settings.json` local sin `git push` en la lista de denegados: cambio deliberado de la persona usuaria, solo local; no se sube.
+
 ## Siguiente paso exacto
-Los siete hitos de la especificación están cerrados. No hay un hito siguiente definido. Opciones, a decidir por la persona usuaria:
+Los siete hitos de la especificación están cerrados. A partir de ahora todo cambio va en una rama y entra en `main` por pull request con la CI en verde. Primero, invitar a las personas colaboradoras (ver arriba). Después, opciones a decidir por la persona usuaria:
 - probar el adaptador de Anthropic con una clave real (requiere autorización);
 - instalar Whisper local;
 - verificar la redacción de COREQ y SRQR contra los artículos;
