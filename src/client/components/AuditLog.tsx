@@ -51,6 +51,34 @@ function detail(e: AuditEventDto): string {
       return String(d.engine);
     case 'transcript.corrected':
       return `v${Number(d.fromVersion)} → v${Number(d.toVersion)} · ${String(d.reason)}`;
+    case 'code.created':
+    case 'code.unapplied':
+      return String(d.label);
+    case 'code.applied':
+      return `${String(d.label)} · ${Number(d.segments)} seg.`;
+    case 'code.merged':
+      return `${String(d.label)} → ${String(d.into)}${d.reason ? ` · ${String(d.reason)}` : ''}`;
+    case 'code.retired':
+      return `${String(d.label)}${d.reason ? ` · ${String(d.reason)}` : ''}`;
+    case 'ai.suggestions_created':
+      return `${Number(d.count)} · ${String(d.provider)}${d.model ? ` · ${String(d.model)}` : ''}`;
+    case 'ai.suggestion_accepted':
+    case 'ai.suggestion_rejected':
+      return String(d.label);
+    case 'ai.suggestion_modified':
+      return `${String(d.label)} → ${String(d.finalLabel)}`;
+    case 'category.created':
+      return `${String(d.label)} · ${es.analysis.kinds[d.kind as keyof typeof es.analysis.kinds] ?? String(d.kind)}`;
+    case 'category.codes_changed':
+      return String(d.label);
+    case 'matrix.cell_saved':
+      return `${String(d.participant)} × ${String(d.category)}`;
+    case 'interpretation.created':
+    case 'interpretation.updated': {
+      const I = es.analysis.interpretations;
+      const kind = I.kinds[d.kind as keyof typeof I.kinds] ?? String(d.kind);
+      return d.to ? `${kind} · ${I.statuses[d.to as keyof typeof I.statuses] ?? String(d.to)}` : kind;
+    }
     case 'pertinence.assessed':
     case 'pertinence.followed':
     case 'pertinence.proceeded_against': {

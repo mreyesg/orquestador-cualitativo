@@ -36,7 +36,7 @@ Migraciones en `src/server/db/migrations/NNN_*.sql`, aplicadas en orden al abrir
   - `instrument_versions` y `transcript_segments` no admiten actualización del contenido: los cambios crean versiones nuevas.
   - `ai_suggestions` exige que el estado `suggested` vaya sin fecha de decisión y que cualquier otro estado la tenga.
 
-## API (hitos 1 a 4)
+## API (hitos 1 a 5)
 
 Todas las entradas se validan con Zod (`src/shared/api.ts`, REQ-131). Errores: 400 validación o ruta insegura, 404 no existe, 409 confirmación incorrecta.
 
@@ -81,6 +81,18 @@ Todas las entradas se validan con Zod (`src/shared/api.ts`, REQ-131). Errores: 4
 | `POST /api/projects/:id/transcripts/local` | Transcribir un audio con Whisper local (409 si no está disponible) |
 | `GET /api/projects/:id/transcripts/:transcriptId[?version=]` | Transcripción con los segmentos de una versión |
 | `POST /api/projects/:id/transcripts/:transcriptId/versions` | Corrección: versión nueva (409 si la base ya no es la última) |
+| `GET /api/ai/status` | Proveedor de IA activo (`demo`, `remote` u `off`) y si envía datos fuera del equipo |
+| `GET /api/projects/:id/analysis` | Códigos con conteos, categorías, memos, celdas, interpretaciones y transcripciones |
+| `GET /api/projects/:id/analysis/transcripts/:transcriptId` | Codificación de la última versión: segmentos, aplicaciones y sugerencias |
+| `GET /api/projects/:id/analysis/search?q=&uncoded=` | Búsqueda sin acentos en las últimas versiones (casos negativos) |
+| `POST /api/projects/:id/codes` · `POST …/codes/:codeId/merge` · `POST …/codes/:codeId/retire` | Libro de códigos: crear, fusionar, retirar (sin borrar) |
+| `POST/DELETE /api/projects/:id/code-applications` | Aplicar un código a segmentos; quitar una aplicación (queda marcada, no se borra) |
+| `POST /api/projects/:id/ai/suggestions` | Pedir sugerencias de códigos (409 si la IA está apagada, 502 si el proveedor falla) |
+| `POST /api/projects/:id/ai/suggestions/:suggestionId/decision` | Aceptar, modificar o rechazar (409 si ya se decidió) |
+| `POST /api/projects/:id/categories` · `PUT …/categories/:categoryId/codes` | Categorías deductivas o inductivas y sus códigos |
+| `POST/PATCH /api/projects/:id/memos` | Memos vinculados al proyecto, un código, una categoría, un participante o un segmento |
+| `PUT /api/projects/:id/matrix/cells` | Celda participante × categoría con resumen y segmentos de origen |
+| `POST/PATCH /api/projects/:id/interpretations` | Interpretaciones, alternativas, casos negativos y límites; citas textuales verificadas |
 
 ## Cartuchos (hito 1)
 
@@ -91,7 +103,7 @@ Todas las entradas se validan con Zod (`src/shared/api.ts`, REQ-131). Errores: 4
 
 ## Adaptadores
 
-`StorageAdapter` (implementado: `LocalStorageAdapter`, rutas protegidas por `resolveProjectPath`), `TranscriptionProvider` (`manual`, `local_whisper` opcional, `remote` desactivado), `AiProvider` (`DemoProvider` determinista; proveedor real solo en el servidor y por variables de entorno), `DocumentImporter` (`mammoth` para .docx).
+`StorageAdapter` (implementado: `LocalStorageAdapter`, rutas protegidas por `resolveProjectPath`), `TranscriptionProvider` (`manual`, `local_whisper` opcional, `remote` desactivado), `AiProvider` (`src/server/ai/`: `DemoProvider` determinista por defecto; adaptador de Anthropic opcional con `AI_PROVIDER=anthropic` y `AI_API_KEY`, solo en el servidor; ver D-033), `DocumentImporter` (`mammoth` para .docx).
 
 ## Contrato de cartuchos (hito 1)
 

@@ -3,9 +3,9 @@ import type { HelpKey, SectionKey } from '../i18n/es.ts';
 
 export const SECTIONS: SectionKey[] = ['diseno', 'guia', 'protocolo', 'sesiones', 'datos', 'analisis', 'informe'];
 export type PageKey = SectionKey | 'inicio';
-const SUBS: Partial<Record<PageKey, string[]>> = { diseno: ['pertinencia'], guia: ['editar', 'importar', 'revision', 'matriz'], protocolo: ['setting', 'consentimiento', 'manejo', 'pilotaje'], sesiones: ['sesion'], datos: ['transcripcion'] };
+const SUBS: Partial<Record<PageKey, string[]>> = { diseno: ['pertinencia'], guia: ['editar', 'importar', 'revision', 'matriz'], protocolo: ['setting', 'consentimiento', 'manejo', 'pilotaje'], sesiones: ['sesion'], datos: ['transcripcion'], analisis: ['codificacion', 'marco', 'interpretaciones'] };
 /** Subrutas que identifican un registro concreto: «#/p/<id>/sesiones/sesion/<sesión>». */
-const SUBS_WITH_ID = new Set(['sesion', 'transcripcion']);
+const SUBS_WITH_ID = new Set(['sesion', 'transcripcion', 'codificacion']);
 
 export type Route = { name: 'dashboard' } | { name: 'section'; projectId: string; section: PageKey; sub: string | null; itemId: string | null };
 
@@ -26,6 +26,7 @@ export const href = {
   section: (projectId: string, section: PageKey, sub?: string) => `#/p/${projectId}/${section}${sub ? `/${sub}` : ''}`,
   session: (projectId: string, sessionId: string) => `#/p/${projectId}/sesiones/sesion/${sessionId}`,
   transcript: (projectId: string, transcriptId: string) => `#/p/${projectId}/datos/transcripcion/${transcriptId}`,
+  coding: (projectId: string, transcriptId: string) => `#/p/${projectId}/analisis/codificacion/${transcriptId}`,
   /** Ruta de destino declarada por el cartucho, p. ej. «guia/importar». */
   landing: (projectId: string, landing: string) => `#/p/${projectId}/${landing}`,
 };

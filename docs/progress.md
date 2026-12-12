@@ -153,12 +153,62 @@ Al rehacer las pruebas apareció un error real: el formulario del expediente se 
 - las sesiones existentes aparecen antes del formulario;
 - sangría del enlace de versiones.
 
+## Hito 5 · Análisis — cerrado (2026-12-11)
+
+**Hecho**
+- Codificación de la última versión de cada transcripción (REQ-100 a REQ-102, D-035):
+  - audio sincronizado, con salto al tiempo de cada segmento;
+  - selección de segmentos, aplicar un código existente o crear y aplicar;
+  - quitar una aplicación sin borrarla;
+  - aviso de las aplicaciones que quedaron en versiones anteriores.
+- Libro de códigos con origen (humano, IA aceptada, IA modificada), fusión y retiro con rastro. Los conteos llevan siempre la nota de que no indican importancia; no hay saturación ni acuerdo entre codificadores (REQ-108, D-036).
+- Sugerencias de IA (REQ-110 a REQ-113, D-033, D-034):
+  - `AiProvider` con modo demo determinista por defecto y adaptador de Anthropic opcional (`AI_PROVIDER=anthropic` + `AI_API_KEY`), solo en el servidor y probado con un doble del cliente;
+  - cada sugerencia es un registro inmutable con procedencia y evidencia;
+  - aceptar, modificar o rechazar queda en la bitácora; nada se aplica sin esa decisión;
+  - los turnos de quien entrevista no cuentan como evidencia.
+- Categorías deductivas (vinculables a un ítem de la guía) e inductivas o emergentes; memos vinculados al proyecto, un código, una categoría, un participante o un segmento (REQ-103, REQ-104).
+- Matriz Framework participante × categoría con resumen y enlaces a los segmentos de origen (REQ-105).
+- Interpretaciones provisionales, explicaciones alternativas, casos negativos y límites con citas textuales verificadas. Incluye búsqueda de segmentos (también sin codificar) y estados provisional, revisada o descartada con motivo (REQ-106, REQ-107).
+- Ayuda metodológica de codificación, matriz e interpretaciones (gale2013, braun2021, braun2022).
+- Cartucho v0.5.0 con cuatro capacidades de análisis. Migraciones 005 y 006.
+
+**Verificación de cierre:** typecheck ✔, lint ✔, test ✔ (153 pruebas), e2e ✔ (32 pruebas, escritorio y móvil), screenshots ✔ (64 capturas; revisadas las de codificación, análisis, matriz e interpretaciones), `acceptance --through 5` ✔ (AC-050 a AC-055 en passing).
+
+**Errores reales encontrados al cerrar**
+- Borrar un proyecto con sugerencias de IA fallaba porque el trigger de inmutabilidad bloqueaba el `SET NULL` en cascada. Se corrigió en la migración 006 (D-037), con prueba de regresión.
+- El manifiesto del cartucho necesitaba una acción por capacidad nueva; el registro lo rechazó y se corrigió.
+
+**Revisión de methodology-reviewer:** sin bloqueos. Corregido:
+- justificaciones del modo demo que afirmaban más de lo que comprueba la coincidencia de palabras, y palabras clave ambiguas («robo», «pago», «segura», «mi hija»);
+- turnos de quien entrevista usados como evidencia;
+- lenguaje de categorías que «emergen» junto a Braun y Clarke;
+- atribución de «reflexivo» a 2006;
+- una fuente listada sin contenido atribuido;
+- frases propias pegadas a frases de Gale;
+- «codificación abierta» en el prompt;
+- la etiqueta «Preocupación por la seguridad», que pasó a ser «Menciones de seguridad, fraude y contraseñas»;
+- prohibición explícita de afirmar validez o rigor en el prompt.
+
+**Revisión de ui-verifier:** corregido:
+- los mensajes de resultado aparecen junto al área que los produce (barra de códigos, segmentos, memo, panel de IA), con confirmación tras aceptar, modificar o rechazar;
+- aviso al quitar un código de un segmento;
+- áreas táctiles de 44 px para las casillas y el botón ×;
+- explicaciones para los botones deshabilitados;
+- el formulario de la matriz recibe el foco y la confirmación sale en la celda;
+- el estado de una interpretación se cambia con un botón, junto al motivo, y su etiqueta nombra la entrada;
+- otras correcciones menores: insignias sin cortes, «Acciones:» vacío en móvil, nota de conteos única, espaciado del formulario de memos y «Humano» accesible en los chips.
+
 ## Siguiente paso exacto
-Hito 5 · Análisis (codificación, categorías, memos, sugerencias de IA revisables, matriz Framework, casos negativos; REQ-100 a REQ-108 y REQ-110 a REQ-114). Empezar por leer la sección 10 de `docs/spec.md` y los AC del hito 5. Al cerrar, usar methodology-reviewer y ui-verifier.
+Hito 6 · Informe y exportación. Empezar por leer la sección del hito 6 en `docs/spec.md` y sus AC. Al cerrar, usar methodology-reviewer y ui-verifier.
 
 ## Problemas abiertos
 - Audio sintético: falta un TTS local (ver D-008).
-- Decisiones pendientes de la persona usuaria: proveedor real de IA, transcripción local con faster-whisper, idioma adicional.
+- Decisiones pendientes de la persona usuaria: transcripción local con faster-whisper, idioma adicional. El adaptador de Anthropic está listo, pero no se ha probado con una clave real; hacerlo requiere su autorización (D-033).
+- Pendientes menores del hito 5:
+  - la pista «Escribe al menos 3 caracteres» sigue visible justo después de guardar una entrada;
+  - `isInterviewerSpeaker` reconoce etiquetas habituales; otras etiquetas de quien entrevista no se detectan;
+  - las aplicaciones de versiones anteriores no se pueden trasladar a la versión nueva.
 - Sin informe axe en archivo (`artifacts/axe/`): pendiente desde el hito 1.
 - Pendientes menores de las revisiones del hito 2:
   - el detector de preguntas cerradas marca también las de cierre («¿Hay algo más…?») y las preguntas con sondeo como dobles: `detectRisks` no recibe el tipo de pregunta;
@@ -167,7 +217,7 @@ Hito 5 · Análisis (codificación, categorías, memos, sugerencias de IA revisa
   - panel de ayuda al final de páginas largas en móvil;
   - «Guardar título» deshabilitado sin explicación;
   - celdas vacías en la matriz móvil;
-- Fallo nativo intermitente de Vite 8 en Windows (código 0xC0000409) durante `npm run screenshots`: tres veces en la primera ejecución con las páginas nuevas del hito 3, y ninguna en las 7 ejecuciones siguientes. El servidor de la app no registró errores. Si se repite, valorar `vite build` + `vite preview` para e2e.
+- Fallo nativo intermitente de Vite 8 en Windows (código 0xC0000409) durante `npm run screenshots`: tres veces en la primera ejecución con las páginas nuevas del hito 3, y ninguna en las 7 ejecuciones siguientes. El servidor de la app no registró errores. En el hito 5 se repitió dos veces durante e2e (`ECONNREFUSED 127.0.0.1:5273` a mitad de la ejecución); la siguiente ejecución pasó completa. Si sigue ocurriendo, valorar `vite build` + `vite preview` para e2e.
 - Pendientes menores de ui-verifier (hito 3):
   - los selectores de estado del expediente no tienen etiqueta visible;
   - los textareas de protocolo no quedan a la misma altura en escritorio;

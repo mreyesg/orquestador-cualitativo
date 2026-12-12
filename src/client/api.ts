@@ -9,6 +9,10 @@ import { CartridgeSummary } from '../shared/cartridge.ts';
 import type { GuideItemInput } from '../shared/guide.ts';
 import type { PertinenceAnswers } from '../shared/pertinence.ts';
 import { MediaDto, ParticipantDto, SessionDto, SessionSummaryDto, type ConsentInput, type MarkerInput, type MediaUploadInput, type ParticipantInput, type SessionAction, type SessionInput, type SessionPatch } from '../shared/session.ts';
+import {
+  AiStatusDto, AnalysisDto, CategoryDto, CellDto, CodeDto, CodingDto, InterpretationDto, MemoDto, SearchResultDto, SuggestionDto,
+  type CategoryInput, type CellInput, type CodeInput, type InterpretationInput, type InterpretationPatch, type MemoInput, type SuggestionDecision,
+} from '../shared/analysis.ts';
 import { ProviderDto, TranscriptDto, TranscriptSummaryDto, type CorrectionInput, type ImportTranscriptInput, type LocalTranscriptInput, type ManualTranscriptInput } from '../shared/transcript.ts';
 
 async function request<T extends z.ZodType>(schema: T, method: string, url: string, body?: unknown): Promise<z.infer<T>> {
@@ -92,4 +96,26 @@ export const api = {
   importTranscript: (id: string, body: ImportTranscriptInput) => request(TranscriptDto, 'POST', `/api/projects/${id}/transcripts/import`, body),
   localTranscript: (id: string, body: LocalTranscriptInput) => request(TranscriptDto, 'POST', `/api/projects/${id}/transcripts/local`, body),
   correctTranscript: (id: string, tid: string, body: CorrectionInput) => request(TranscriptDto, 'POST', `/api/projects/${id}/transcripts/${tid}/versions`, body),
+
+  aiStatus: () => request(AiStatusDto, 'GET', '/api/ai/status'),
+  analysis: (id: string) => request(AnalysisDto, 'GET', `/api/projects/${id}/analysis`),
+  coding: (id: string, tid: string) => request(CodingDto, 'GET', `/api/projects/${id}/analysis/transcripts/${tid}`),
+  searchSegments: (id: string, q: string, uncoded: boolean) =>
+    request(SearchResultDto, 'GET', `/api/projects/${id}/analysis/search?q=${encodeURIComponent(q)}&uncoded=${uncoded ? '1' : '0'}`),
+  createCode: (id: string, body: CodeInput) => request(CodeDto, 'POST', `/api/projects/${id}/codes`, body),
+  mergeCode: (id: string, codeId: string, targetCodeId: string, reason: string | null) => request(CodeDto, 'POST', `/api/projects/${id}/codes/${codeId}/merge`, { targetCodeId, reason }),
+  retireCode: (id: string, codeId: string, reason: string | null) => request(CodeDto, 'POST', `/api/projects/${id}/codes/${codeId}/retire`, { reason }),
+  applyCode: (id: string, codeId: string, segmentIds: string[]) =>
+    request(z.object({ added: z.number(), skipped: z.number() }), 'POST', `/api/projects/${id}/code-applications`, { codeId, segmentIds }),
+  removeApplication: (id: string, applicationId: string) => request(Void, 'DELETE', `/api/projects/${id}/code-applications/${applicationId}`),
+  requestSuggestions: (id: string, transcriptId: string) => request(z.array(SuggestionDto), 'POST', `/api/projects/${id}/ai/suggestions`, { transcriptId }),
+  decideSuggestion: (id: string, suggestionId: string, body: SuggestionDecision) =>
+    request(SuggestionDto, 'POST', `/api/projects/${id}/ai/suggestions/${suggestionId}/decision`, body),
+  createCategory: (id: string, body: CategoryInput) => request(CategoryDto, 'POST', `/api/projects/${id}/categories`, body),
+  setCategoryCodes: (id: string, categoryId: string, codeIds: string[]) => request(CategoryDto, 'PUT', `/api/projects/${id}/categories/${categoryId}/codes`, { codeIds }),
+  createMemo: (id: string, body: MemoInput) => request(MemoDto, 'POST', `/api/projects/${id}/memos`, body),
+  updateMemo: (id: string, memoId: string, patch: { title?: string; body?: string }) => request(MemoDto, 'PATCH', `/api/projects/${id}/memos/${memoId}`, patch),
+  saveCell: (id: string, body: CellInput) => request(CellDto, 'PUT', `/api/projects/${id}/matrix/cells`, body),
+  createInterpretation: (id: string, body: InterpretationInput) => request(InterpretationDto, 'POST', `/api/projects/${id}/interpretations`, body),
+  updateInterpretation: (id: string, iid: string, patch: InterpretationPatch) => request(InterpretationDto, 'PATCH', `/api/projects/${id}/interpretations/${iid}`, patch),
 };

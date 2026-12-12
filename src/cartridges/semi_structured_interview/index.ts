@@ -17,7 +17,7 @@ export const semiStructuredInterview: Cartridge = {
   manifest: {
     id: 'semi_structured_interview',
     name: 'Entrevista semiestructurada',
-    version: '0.4.0',
+    version: '0.5.0',
     family: 'collection',
     purpose: 'Apoyar a la persona investigadora en el diseño, la conducción y el análisis de entrevistas semiestructuradas que ella misma conduce.',
     methodologyRefs: ['kallio2016', 'castillo2016', 'gale2013', 'tong2007', 'obrien2014', 'dempsey2016'],
@@ -53,6 +53,10 @@ export const semiStructuredInterview: Cartridge = {
       { id: 'session.media', description: 'Graba o importa audio solo con consentimiento y permiso de grabación confirmados; se guarda en el equipo.', requiresHumanApproval: true },
       { id: 'transcript.create', description: 'Transcripción manual, importación .txt/.md/.vtt/.srt o transcripción local si está disponible.', requiresHumanApproval: true },
       { id: 'transcript.correct', description: 'Cada corrección de una transcripción crea una versión nueva; las anteriores se conservan.', requiresHumanApproval: true },
+      { id: 'analysis.code', description: 'Codificación de la última versión de cada transcripción con audio sincronizado; libro de códigos con fusión y retiro sin borrar rastro.', requiresHumanApproval: true },
+      { id: 'analysis.ai_suggestions', description: 'Sugerencias de códigos con procedencia y evidencia; no cambian datos hasta que la persona las acepta o modifica.', requiresHumanApproval: true },
+      { id: 'analysis.framework_matrix', description: 'Categorías deductivas e inductivas, memos y matriz participante × categoría con enlaces a los segmentos de origen.', requiresHumanApproval: true },
+      { id: 'analysis.interpretations', description: 'Interpretaciones provisionales, explicaciones alternativas, casos negativos y límites con citas textuales verificadas.', requiresHumanApproval: true },
     ],
     validationRules: [
       { id: 'guide.items_linked', description: 'Cada pregunta de entrevista debería vincularse con una pregunta u objetivo de investigación.' },
@@ -98,6 +102,10 @@ export const semiStructuredInterview: Cartridge = {
     'session.media': () => ({ handledBy: 'POST /api/projects/:id/sessions/:sessionId/media' }),
     'transcript.create': () => ({ handledBy: 'POST /api/projects/:id/transcripts' }),
     'transcript.correct': () => ({ handledBy: 'POST /api/projects/:id/transcripts/:transcriptId/versions' }),
+    'analysis.code': () => ({ handledBy: 'POST /api/projects/:id/code-applications' }),
+    'analysis.ai_suggestions': () => ({ handledBy: 'POST /api/projects/:id/ai/suggestions' }),
+    'analysis.framework_matrix': () => ({ handledBy: 'PUT /api/projects/:id/matrix/cells' }),
+    'analysis.interpretations': () => ({ handledBy: 'POST /api/projects/:id/interpretations' }),
     'context.missing_inputs': (ctx) =>
       INPUTS.filter(({ field }) => {
         const { status } = ctx.readField(field);

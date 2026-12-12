@@ -25,6 +25,10 @@ import { SessionsOverview } from './sessions/SessionsOverview.tsx';
 import { SessionWorkspace } from './sessions/SessionWorkspace.tsx';
 import { DataOverview } from './data/DataOverview.tsx';
 import { TranscriptView } from './data/TranscriptView.tsx';
+import { AnalysisOverview } from './analysis/AnalysisOverview.tsx';
+import { CodingView } from './analysis/CodingView.tsx';
+import { FrameworkMatrix } from './analysis/FrameworkMatrix.tsx';
+import { Interpretations } from './analysis/Interpretations.tsx';
 
 const SECTION_FIELDS: Record<PageKey, DossierFieldKey[]> = {
   inicio: [],
@@ -99,6 +103,9 @@ export function ProjectPage({ projectId, section, sub, itemId, onChanged }: { pr
       {section === 'protocolo' && sub === 'pilotaje' && <Pilot project={project} after={after} />}
       {section === 'sesiones' && sub === 'sesion' && itemId && <SessionWorkspace key={itemId} project={project} sessionId={itemId} after={after} />}
       {section === 'datos' && sub === 'transcripcion' && itemId && <TranscriptView key={itemId} project={project} transcriptId={itemId} after={after} />}
+      {section === 'analisis' && sub === 'codificacion' && itemId && <CodingView key={itemId} project={project} transcriptId={itemId} after={after} />}
+      {section === 'analisis' && sub === 'marco' && <FrameworkMatrix project={project} after={after} />}
+      {section === 'analisis' && sub === 'interpretaciones' && <Interpretations project={project} after={after} />}
       {section !== 'inicio' && section !== 'guia' && sub === null && <SectionBody project={project} section={section} audit={audit} after={after} onChanged={onChanged} />}
     </>
   );
@@ -154,6 +161,8 @@ function SectionBody({ project, section, audit, after, onChanged }: { project: P
           <SourceList ids={['gale2013', 'braun2006', 'braun2021', 'braun2022']} />
         </section>
       )}
+      {section === 'analisis' && project.counts.codes + project.counts.categories === 0 && <p className="hint">{s.analisis.emptyExplain}</p>}
+      {section === 'analisis' && <AnalysisOverview project={project} after={after} />}
 
       {fieldKeys.length > 0 && (
         <section aria-labelledby={`fields-${section}-heading`}>
@@ -191,8 +200,6 @@ function SectionBody({ project, section, audit, after, onChanged }: { project: P
         </>
       )}
 
-      {section === 'analisis' && project.counts.codes + project.counts.categories === 0 && <EmptyState text={s.analisis.empty} explain={s.analisis.emptyExplain} />}
-
       {section === 'informe' && (
         <section aria-labelledby="audit-heading">
           <h2 id="audit-heading">{s.informe.auditHeading}</h2>
@@ -221,14 +228,5 @@ function TitleForm({ title, onSave }: { title: string; onSave: (t: string) => Pr
       </div>
       {error && <p role="alert" className="error">{error}</p>}
     </form>
-  );
-}
-
-function EmptyState({ text, explain }: { text: string; explain: string }) {
-  return (
-    <div className="empty-state">
-      <p className="empty">{text}</p>
-      <p className="hint">{explain}</p>
-    </div>
   );
 }

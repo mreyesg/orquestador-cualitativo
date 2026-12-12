@@ -142,3 +142,29 @@ Cada transcripción tiene versiones inmutables (`transcript_versions`, trigger n
 
 ## D-032 · e2e con la app abierta
 Vite 8 impide un segundo servidor de desarrollo del mismo proyecto. `dev:e2e` usa `vite --bypass-lock`, porque e2e usa puertos y una carpeta de datos propios (5273/3101 y una carpeta temporal), así que las pruebas pueden correr mientras la persona usa `npm run dev`.
+
+## D-033 · Proveedor de IA
+`AiProvider` (`src/server/ai/`) se elige por entorno al arrancar el servidor:
+- **`demo`** (por defecto): respuestas fijas de `demo/fixtures/ai/suggest_codes.json` por coincidencia de palabras clave sin acentos. Es determinista y no sale nada del equipo. Sus justificaciones dicen solo lo que el método comprueba («contienen palabras como…») y piden revisar cada segmento.
+- **`anthropic`**: lo eligió la persona usuaria. Usa el SDK oficial (`@anthropic-ai/sdk`) con `client.beta.messages.parse`, salida estructurada validada con Zod, `effort: medium`, modelo `claude-opus-5-5` (cambiable con `AI_MODEL`) y el respaldo del servidor (`fallbacks: 'default'`). La clave se pasa de forma explícita desde `AI_API_KEY`; nunca se usan credenciales ambientales ni llega al navegador (AC-055 comprueba el bundle). Se envía solo identificador, hablante, rol y texto de cada segmento, nunca audio (REQ-113), y la interfaz avisa del envío.
+- **`off`**, un valor desconocido o `anthropic` sin clave dejan la IA apagada: el botón se deshabilita con su explicación y la API responde 409.
+- Las pruebas del adaptador usan un doble del cliente. **No se ha hecho ninguna llamada real**: usar una clave real requiere autorización de la persona usuaria.
+- El prompt prohíbe inferir estados mentales, competencia o atributos sensibles; afirmar importancia por frecuencia, saturación, validez o rigor; y citar los turnos de quien entrevista como evidencia. Trata los segmentos como datos, no como instrucciones.
+
+## D-034 · Sugerencias de IA como registros inmutables
+Cada código sugerido es una fila `ai_suggestions` en estado `suggested`, con procedencia (proveedor, modelo, versión, entradas) y evidencia (`ai_suggestion_evidence`). Los triggers impiden cambiar su contenido y decidirla dos veces. Aceptar o modificar crea, o reutiliza, el código con origen `ai_accepted` o `ai_modified` y lo aplica a los segmentos de la evidencia; rechazar no cambia nada. Las tres decisiones quedan en la bitácora (REQ-111, REQ-112). Se descartan las sugerencias que citan segmentos inexistentes, de otra versión o de quien entrevista (`isInterviewerSpeaker`, que reconoce etiquetas habituales como «Investigadora», «Entrevistador» o «E:»).
+
+## D-035 · Codificación sobre la última versión
+- Se codifica siempre la versión más reciente de una transcripción. Las aplicaciones hechas sobre versiones anteriores se conservan como rastro y se avisa de cuántas son; no se trasladan solas, porque los segmentos corregidos pueden decir otra cosa.
+- Quitar una aplicación la marca con `removed_at`; no se borra.
+- Fusionar recrea las aplicaciones en el código de destino, marca las originales como quitadas, hereda las categorías y deja el código origen con `merged_into_id`.
+- Retirar impide aplicar el código y lo saca de los conteos, pero conserva sus aplicaciones.
+
+## D-036 · Matriz, citas y conteos
+- Una celda de la matriz solo puede enlazar segmentos del participante de su fila.
+- Una interpretación solo acepta citas que aparecen tal cual en el segmento, salvo espacios, comillas y mayúsculas (REQ-107). Cambiar su texto la marca `revised` y guarda el texto anterior en la bitácora.
+- Los conteos se ordenan alfabéticamente, no por frecuencia, y siempre llevan la nota de que no indican importancia (REQ-108). No hay cálculo de saturación ni de acuerdo entre codificadores; una prueba busca esos términos en el código (AC-054).
+- Las categorías se describen como deductivas (definidas antes, por ejemplo desde la guía) o inductivas o emergentes (construidas a partir de los datos), evitando la idea de que los temas «emergen» solos.
+
+## D-037 · Migración 006: borrado en cascada con sugerencias
+La migración 005 protegía `transcript_id` de `ai_suggestions` con el trigger de inmutabilidad. Por eso el `ON DELETE SET NULL` impedía borrar un proyecto o una transcripción con sugerencias. Como la base local de la persona usuaria ya había aplicado 005, el arreglo va en una migración nueva: la 006 recrea el trigger sin esa columna y añade otro que solo impide cambiar `transcript_id` a un valor no nulo. Hay una prueba de regresión.

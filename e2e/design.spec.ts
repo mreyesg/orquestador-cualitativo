@@ -19,6 +19,8 @@ const ROUTES: { key: HelpKey; path: string }[] = [
   { key: 'manejo', path: 'protocolo/manejo' },
   { key: 'pilotaje', path: 'protocolo/pilotaje' },
   { key: 'analisis', path: 'analisis' },
+  { key: 'marco', path: 'analisis/marco' },
+  { key: 'interpretaciones', path: 'analisis/interpretaciones' },
   { key: 'inicio', path: 'inicio' },
 ];
 

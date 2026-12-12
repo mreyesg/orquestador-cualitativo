@@ -15,16 +15,19 @@ import { designRoutes } from './routes/design.ts';
 import { protocolRoutes } from './routes/protocol.ts';
 import { sessionRoutes } from './routes/sessions.ts';
 import { createProviders, type TranscriptionProviders } from './transcription/index.ts';
+import { analysisRoutes } from './routes/analysis.ts';
+import { AiProviderError, createAiConfig, type AiConfig } from './ai/index.ts';
 
 export interface AppDeps {
   db: Db;
   storage: StorageAdapter;
   registry?: CartridgeRegistry;
   transcription?: TranscriptionProviders;
+  ai?: AiConfig;
   logger?: boolean;
 }
 
-export function buildApp({ db, storage, registry = createProductionRegistry(), transcription = createProviders(), logger = false }: AppDeps): FastifyInstance {
+export function buildApp({ db, storage, registry = createProductionRegistry(), transcription = createProviders(), ai = createAiConfig(), logger = false }: AppDeps): FastifyInstance {
   const app = Fastify({ logger });
 
   app.setErrorHandler((err, _req, reply) => {
@@ -33,6 +36,7 @@ export function buildApp({ db, storage, registry = createProductionRegistry(), t
     if (err instanceof UnsafePathError) return send(400, { error: err.message });
     if (err instanceof NotFoundError) return send(404, { error: err.message });
     if (err instanceof ConflictError) return send(409, { error: err.message });
+    if (err instanceof AiProviderError) return send(502, { error: err.message });
     const status = (err as { statusCode?: number }).statusCode;
     if (status && status >= 400 && status < 500) return send(status, { error: (err as Error).message });
     app.log.error(err);
@@ -49,5 +53,6 @@ export function buildApp({ db, storage, registry = createProductionRegistry(), t
   designRoutes(app, db);
   protocolRoutes(app, db);
   sessionRoutes(app, db, storage, transcription);
+  analysisRoutes(app, db, ai);
   return app;
 }

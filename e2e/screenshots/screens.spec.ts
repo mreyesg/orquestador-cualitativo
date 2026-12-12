@@ -149,6 +149,7 @@ test('capturas de las pantallas principales', async ({ page }, info) => {
     'WEBVTT', '',
     '00:00:01.000 --> 00:00:04.000', '<v Investigadora>¿Cómo empezó a usar la banca en línea?', '',
     '00:00:04.500 --> 00:00:09.000', '<v P03>Hace dos anos, con ayuda de mi hija. Al principio me daba miedo equivocarme.', '',
+    '00:00:09.500 --> 00:00:14.000', '<v P03>Ahora pago la factura de la luz cada mes desde el celular.', '',
   ].join('\n');
   await page.getByLabel(T.importLabel).setInputFiles({ name: 'entrevista-p03.vtt', mimeType: 'text/vtt', buffer: Buffer.from(vtt) });
   await expect(page.getByRole('heading', { level: 1, name: T.view.heading('P03') })).toBeVisible();
@@ -158,6 +159,54 @@ test('capturas de las pantallas principales', async ({ page }, info) => {
   await page.getByRole('button', { name: T.view.saveCorrection }).click();
   await expect(page.getByRole('status')).toHaveText(T.view.saved(2));
   await shot(page, p, '08i-transcripcion');
+
+  // Análisis (hito 5).
+  const A = es.analysis;
+  await page.goto(`/#/p/${id}/analisis`);
+  await page.getByRole('link', { name: A.overview.code('P03') }).click();
+  await expect(page.getByRole('heading', { level: 1, name: A.coding.heading('P03') })).toBeVisible();
+  await page.getByRole('button', { name: A.ai.request }).click();
+  await expect(page.locator('.ai-suggestion').first()).toBeVisible();
+  await shot(page, p, '08j-codificacion-sugerencias');
+  const suggested = 'Apoyo de otras personas';
+  await page.getByRole('button', { name: A.ai.acceptLabel(suggested) }).click();
+  await page.getByRole('button', { name: A.ai.rejectLabel('Rutinas de uso') }).click();
+  await expect(page.locator('.ai-suggestion')).toHaveCount(0);
+  await page.getByLabel(A.coding.selectSegment(2)).check();
+  await page.getByLabel(A.coding.newCode).fill('Miedo a equivocarse');
+  await page.getByRole('button', { name: A.coding.createAndApply }).click();
+  await expect(page.locator('.code-chip[data-origin="human"]')).toBeVisible();
+  await shot(page, p, '08k-codificacion');
+  await page.getByRole('link', { name: A.coding.back }).click();
+  await page.getByLabel(A.categories.fromGuide).selectOption({ index: 2 });
+  await page.getByLabel(A.categories.label).fill('Uso de la banca en línea');
+  await page.getByRole('button', { name: A.categories.create }).click();
+  await expect(page.getByRole('status').filter({ hasText: A.categories.created('Uso de la banca en línea') })).toBeVisible();
+  await page.getByRole('radio', { name: new RegExp(`^${A.kinds.emergent}`) }).check();
+  await page.getByLabel(A.categories.label).fill('Acompañamiento familiar');
+  await page.getByRole('button', { name: A.categories.create }).click();
+  const fam = page.getByTestId('categories').locator('li.category').filter({ hasText: 'Acompañamiento familiar' });
+  await fam.getByText(A.categories.editCodesSummary, { exact: true }).click();
+  await fam.getByLabel(suggested).check();
+  await fam.getByRole('button', { name: A.categories.saveCodes }).click();
+  await expect(page.getByTestId('categories').locator('li.category').filter({ hasText: 'Acompañamiento familiar' })).toContainText(suggested);
+  await shot(page, p, '08l-analisis');
+  await page.getByRole('link', { name: A.overview.matrixLink }).click();
+  await page.getByRole('button', { name: A.matrix.editCell('P03', 'Acompañamiento familiar') }).click();
+  await page.locator('form.cell-form').getByLabel(/con ayuda de mi hija/).check();
+  await page.getByLabel(A.matrix.summary).fill('Empezó a usar la banca en línea con ayuda de su hija.');
+  await page.getByRole('button', { name: A.matrix.save }).click();
+  await expect(page.getByTestId('cell-P03-Acompañamiento familiar')).toContainText('con ayuda de su hija');
+  await shot(page, p, '08m-matriz');
+  await page.goto(`/#/p/${id}/analisis/interpretaciones`);
+  await page.getByLabel(A.interpretations.searchLabel).fill('hija');
+  await page.getByRole('button', { name: A.interpretations.search, exact: true }).click();
+  await page.getByRole('button', { name: A.interpretations.citeLabel('P03', '00:04') }).click();
+  await page.getByLabel(A.interpretations.text, { exact: true }).fill('El acompañamiento familiar aparece al inicio del uso, no en el uso habitual.');
+  await page.getByLabel(A.interpretations.quote('P03', '00:04')).fill('con ayuda de mi hija');
+  await page.getByRole('button', { name: A.interpretations.create }).click();
+  await expect(page.getByTestId('interpretations-interpretation').locator('li.interpretation')).toHaveCount(1);
+  await shot(page, p, '08n-interpretaciones');
 
   for (const section of ['guia', 'protocolo', 'sesiones', 'datos', 'analisis', 'informe'] as const) {
     await nav(page).getByRole('link', { name: es.nav.sections[section], exact: true }).click();

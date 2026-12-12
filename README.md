@@ -28,4 +28,8 @@ npm run seed:demo    # proyecto sintético (contenido en el hito 7)
 - Transcripciones y sus versiones: en la base SQLite.
 - Nada se envía a servicios externos por defecto. El servidor escucha solo en `127.0.0.1`.
 
+## Sugerencias de IA
+
+Por defecto (`AI_PROVIDER=demo`) las sugerencias de códigos salen de respuestas fijas guardadas en `demo/fixtures/ai/`. Para usar la API de Anthropic, crea `.env` con `AI_PROVIDER=anthropic` y `AI_API_KEY=...` (opcional `AI_MODEL`, por defecto `claude-opus-5-5`). En ese modo se envía el texto de los segmentos de la transcripción, nunca el audio, y la interfaz lo avisa. `AI_PROVIDER=off` las desactiva. Cada sugerencia es una propuesta que la persona acepta, modifica o rechaza; ninguna cambia datos sin esa decisión. Ver `.env.example`.
+
 Más detalle en `docs/architecture.md`. El estado del desarrollo está en `docs/progress.md`.

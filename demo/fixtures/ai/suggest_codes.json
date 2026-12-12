@@ -1,0 +1,43 @@
+{
+  "model": "demo-fixtures",
+  "modelVersion": "2",
+  "maxSegmentsPerCode": 8,
+  "codes": [
+    {
+      "label": "Apoyo de otras personas",
+      "definition": "Fragmentos en que la persona menciona que alguien le ayuda, le enseña o hace por ella trámites con servicios digitales.",
+      "rationale": "Sugerencia de demostración: estos segmentos contienen palabras clave como «me ayuda», «me enseñó» o «le pido». Revisa si de verdad hablan de recibir ayuda.",
+      "keywords": ["me ayuda", "me ayudó", "con ayuda de", "me ayudan", "me enseñ", "le pido ayuda", "le pido a mi", "me lo hace", "me lo hizo"]
+    },
+    {
+      "label": "Menciones de seguridad, fraude y contraseñas",
+      "definition": "Fragmentos en que la persona habla de fraudes, estafas, contraseñas o del uso de sus datos.",
+      "rationale": "Sugerencia de demostración: estos segmentos contienen palabras como «fraude», «estafa» o «contraseña». La coincidencia de palabras no indica qué siente la persona; revisa cada segmento.",
+      "keywords": ["fraude", "estafa", "contraseña", "hackea", "mis datos", "seguridad"]
+    },
+    {
+      "label": "Cómo se describe al usar tecnología",
+      "definition": "Fragmentos en que la persona dice cómo se ve a sí misma al usar servicios digitales. Recoge lo que dice; no evalúa su habilidad.",
+      "rationale": "Sugerencia de demostración: estos segmentos contienen expresiones de autodescripción como «no soy de» o «me defiendo». Revisa si la persona habla de sí misma.",
+      "keywords": ["no soy de", "soy buena con", "soy bueno con", "se me da", "me defiendo", "no sé usar", "me considero"]
+    },
+    {
+      "label": "Barreras de acceso",
+      "definition": "Fragmentos sobre conexión, costo, dispositivos o requisitos que dificultan usar un servicio digital.",
+      "rationale": "Sugerencia de demostración: estos segmentos contienen palabras como «sin conexión», «señal» o «muy caro». Revisa si describen una dificultad.",
+      "keywords": ["sin conexión", "no hay señal", "poca señal", "se cae el internet", "datos móviles", "muy caro", "celular viejo", "no tengo computadora", "la aplicación no"]
+    },
+    {
+      "label": "Preferencia por la atención presencial",
+      "definition": "Fragmentos en que la persona prefiere o recurre a la atención en persona frente a la vía digital.",
+      "rationale": "Sugerencia de demostración: estos segmentos contienen palabras como «sucursal», «ventanilla» o «en persona». Revisa si expresan una preferencia o solo mencionan el lugar.",
+      "keywords": ["sucursal", "en persona", "ventanilla", "presencial", "hacer fila"]
+    },
+    {
+      "label": "Rutinas de uso",
+      "definition": "Fragmentos que describen con qué frecuencia y para qué tareas concretas usa servicios digitales.",
+      "rationale": "Sugerencia de demostración: estos segmentos contienen palabras como «todos los días», «pagar» o «banca en línea». Revisa si describen una rutina.",
+      "keywords": ["todos los días", "cada semana", "cada mes", "pagar", "factura", "banca en línea", "transferencia"]
+    }
+  ]
+}
