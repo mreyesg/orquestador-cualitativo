@@ -21,7 +21,7 @@
       "test": "tests/integration/scripts.test.ts",
       "status": "passing",
       "skip_reason": "",
-      "last_verified": "2026-12-12T02:14:52.573Z"
+      "last_verified": "2026-12-12T03:47:14.097Z"
     },
     {
       "id": "AC-010",
@@ -36,7 +36,7 @@
       "test": "tests/unit/cartridge-registry.test.ts",
       "status": "passing",
       "skip_reason": "",
-      "last_verified": "2026-12-12T02:14:52.573Z"
+      "last_verified": "2026-12-12T03:47:14.097Z"
     },
     {
       "id": "AC-011",
@@ -50,7 +50,7 @@
       "test": "tests/integration/cartridge-dossier.test.ts",
       "status": "passing",
       "skip_reason": "",
-      "last_verified": "2026-12-12T02:14:52.573Z"
+      "last_verified": "2026-12-12T03:47:14.097Z"
     },
     {
       "id": "AC-012",
@@ -64,7 +64,7 @@
       "test": "tests/unit/indicator.test.ts",
       "status": "passing",
       "skip_reason": "",
-      "last_verified": "2026-12-12T02:14:52.573Z"
+      "last_verified": "2026-12-12T03:47:14.097Z"
     },
     {
       "id": "AC-013",
@@ -78,7 +78,7 @@
       "test": "e2e/projects.spec.ts",
       "status": "passing",
       "skip_reason": "",
-      "last_verified": "2026-12-12T02:14:52.573Z"
+      "last_verified": "2026-12-12T03:47:14.097Z"
     },
     {
       "id": "AC-014",
@@ -91,7 +91,7 @@
       "test": "tests/unit/paths.test.ts",
       "status": "passing",
       "skip_reason": "",
-      "last_verified": "2026-12-12T02:14:52.573Z"
+      "last_verified": "2026-12-12T03:47:14.097Z"
     },
     {
       "id": "AC-015",
@@ -105,7 +105,7 @@
       "test": "e2e/dashboard.spec.ts",
       "status": "passing",
       "skip_reason": "",
-      "last_verified": "2026-12-12T02:14:52.573Z"
+      "last_verified": "2026-12-12T03:47:14.097Z"
     },
     {
       "id": "AC-020",
@@ -119,7 +119,7 @@
       "test": "e2e/design.spec.ts",
       "status": "passing",
       "skip_reason": "",
-      "last_verified": "2026-12-12T02:14:52.573Z"
+      "last_verified": "2026-12-12T03:47:14.097Z"
     },
     {
       "id": "AC-021",
@@ -133,7 +133,7 @@
       "test": "e2e/design.spec.ts",
       "status": "passing",
       "skip_reason": "",
-      "last_verified": "2026-12-12T02:14:52.573Z"
+      "last_verified": "2026-12-12T03:47:14.097Z"
     },
     {
       "id": "AC-022",
@@ -146,7 +146,7 @@
       "test": "e2e/design.spec.ts",
       "status": "passing",
       "skip_reason": "",
-      "last_verified": "2026-12-12T02:14:52.573Z"
+      "last_verified": "2026-12-12T03:47:14.097Z"
     },
     {
       "id": "AC-023",
@@ -160,7 +160,7 @@
       "test": "tests/unit/pertinence.test.ts",
       "status": "passing",
       "skip_reason": "",
-      "last_verified": "2026-12-12T02:14:52.573Z"
+      "last_verified": "2026-12-12T03:47:14.097Z"
     },
     {
       "id": "AC-024",
@@ -173,7 +173,7 @@
       "test": "tests/integration/pertinence-api.test.ts",
       "status": "passing",
       "skip_reason": "",
-      "last_verified": "2026-12-12T02:14:52.573Z"
+      "last_verified": "2026-12-12T03:47:14.097Z"
     },
     {
       "id": "AC-025",
@@ -187,7 +187,7 @@
       "test": "tests/integration/guide-import.test.ts",
       "status": "passing",
       "skip_reason": "",
-      "last_verified": "2026-12-12T02:14:52.573Z"
+      "last_verified": "2026-12-12T03:47:14.097Z"
     },
     {
       "id": "AC-026",
@@ -200,7 +200,7 @@
       "test": "tests/unit/detectors.test.ts",
       "status": "passing",
       "skip_reason": "",
-      "last_verified": "2026-12-12T02:14:52.573Z"
+      "last_verified": "2026-12-12T03:47:14.097Z"
     },
     {
       "id": "AC-027",
@@ -214,7 +214,7 @@
       "test": "e2e/design.spec.ts",
       "status": "passing",
       "skip_reason": "",
-      "last_verified": "2026-12-12T02:14:52.573Z"
+      "last_verified": "2026-12-12T03:47:14.097Z"
     },
     {
       "id": "AC-028",
@@ -228,7 +228,7 @@
       "test": "tests/unit/alignment.test.ts",
       "status": "passing",
       "skip_reason": "",
-      "last_verified": "2026-12-12T02:14:52.573Z"
+      "last_verified": "2026-12-12T03:47:14.097Z"
     },
     {
       "id": "AC-030",
@@ -243,7 +243,7 @@
       "test": "e2e/protocol.spec.ts",
       "status": "passing",
       "skip_reason": "",
-      "last_verified": "2026-12-12T02:14:52.573Z"
+      "last_verified": "2026-12-12T03:47:14.097Z"
     },
     {
       "id": "AC-040",
@@ -256,7 +256,7 @@
       "test": "e2e/sessions.spec.ts",
       "status": "passing",
       "skip_reason": "",
-      "last_verified": "2026-12-12T02:14:52.573Z"
+      "last_verified": "2026-12-12T03:47:14.097Z"
     },
     {
       "id": "AC-041",
@@ -269,7 +269,7 @@
       "test": "e2e/sessions.spec.ts",
       "status": "passing",
       "skip_reason": "",
-      "last_verified": "2026-12-12T02:14:52.573Z"
+      "last_verified": "2026-12-12T03:47:14.097Z"
     },
     {
       "id": "AC-042",
@@ -283,7 +283,7 @@
       "test": "tests/unit/transcript-parse.test.ts",
       "status": "passing",
       "skip_reason": "",
-      "last_verified": "2026-12-12T02:14:52.573Z"
+      "last_verified": "2026-12-12T03:47:14.097Z"
     },
     {
       "id": "AC-043",
@@ -296,7 +296,7 @@
       "test": "tests/integration/sessions-api.test.ts",
       "status": "passing",
       "skip_reason": "",
-      "last_verified": "2026-12-12T02:14:52.573Z"
+      "last_verified": "2026-12-12T03:47:14.097Z"
     },
     {
       "id": "AC-044",
@@ -309,7 +309,7 @@
       "test": "tests/integration/sessions-api.test.ts",
       "status": "passing",
       "skip_reason": "",
-      "last_verified": "2026-12-12T02:14:52.573Z"
+      "last_verified": "2026-12-12T03:47:14.097Z"
     },
     {
       "id": "AC-050",
@@ -322,7 +322,7 @@
       "test": "tests/integration/analysis-api.test.ts",
       "status": "passing",
       "skip_reason": "",
-      "last_verified": "2026-12-12T02:14:52.573Z"
+      "last_verified": "2026-12-12T03:47:14.097Z"
     },
     {
       "id": "AC-051",
@@ -337,7 +337,7 @@
       "test": "e2e/analysis.spec.ts",
       "status": "passing",
       "skip_reason": "",
-      "last_verified": "2026-12-12T02:14:52.573Z"
+      "last_verified": "2026-12-12T03:47:14.097Z"
     },
     {
       "id": "AC-052",
@@ -350,7 +350,7 @@
       "test": "e2e/analysis.spec.ts",
       "status": "passing",
       "skip_reason": "",
-      "last_verified": "2026-12-12T02:14:52.573Z"
+      "last_verified": "2026-12-12T03:47:14.097Z"
     },
     {
       "id": "AC-053",
@@ -363,7 +363,7 @@
       "test": "e2e/analysis.spec.ts",
       "status": "passing",
       "skip_reason": "",
-      "last_verified": "2026-12-12T02:14:52.573Z"
+      "last_verified": "2026-12-12T03:47:14.097Z"
     },
     {
       "id": "AC-054",
@@ -376,7 +376,7 @@
       "test": "tests/unit/analysis-counts.test.ts",
       "status": "passing",
       "skip_reason": "",
-      "last_verified": "2026-12-12T02:14:52.573Z"
+      "last_verified": "2026-12-12T03:47:14.097Z"
     },
     {
       "id": "AC-055",
@@ -389,7 +389,7 @@
       "test": "tests/integration/bundle-secrets.test.ts",
       "status": "passing",
       "skip_reason": "",
-      "last_verified": "2026-12-12T02:14:52.573Z"
+      "last_verified": "2026-12-12T03:47:14.097Z"
     },
     {
       "id": "AC-060",
@@ -400,10 +400,10 @@
         "REQ-120",
         "REQ-121"
       ],
-      "test": "",
-      "status": "pending",
+      "test": "e2e/report.spec.ts",
+      "status": "passing",
       "skip_reason": "",
-      "last_verified": ""
+      "last_verified": "2026-12-12T03:47:14.097Z"
     },
     {
       "id": "AC-061",
@@ -414,10 +414,10 @@
         "REQ-123",
         "REQ-124"
       ],
-      "test": "",
-      "status": "pending",
+      "test": "tests/integration/report-export.test.ts",
+      "status": "passing",
       "skip_reason": "",
-      "last_verified": ""
+      "last_verified": "2026-12-12T03:47:14.097Z"
     },
     {
       "id": "AC-070",

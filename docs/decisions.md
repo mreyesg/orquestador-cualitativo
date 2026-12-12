@@ -168,3 +168,30 @@ Cada código sugerido es una fila `ai_suggestions` en estado `suggested`, con pr
 
 ## D-037 · Migración 006: borrado en cascada con sugerencias
 La migración 005 protegía `transcript_id` de `ai_suggestions` con el trigger de inmutabilidad. Por eso el `ON DELETE SET NULL` impedía borrar un proyecto o una transcripción con sugerencias. Como la base local de la persona usuaria ya había aplicado 005, el arreglo va en una migración nueva: la 006 recrea el trigger sin esa columna y añade otro que solo impide cambiar `transcript_id` a un valor no nulo. Hay una prueba de regresión.
+
+## D-038 · Informe como instantánea versionada
+- «Generar informe» construye un modelo estructurado (`ReportModel`, `src/shared/report.ts`) a partir del expediente y lo guarda en `reports.content`. Cada generación es una versión nueva, y el trigger `reports_immutable` (migración 007) impide modificar las anteriores (REQ-120).
+- El mismo modelo se muestra en la app con React y se exporta en Markdown y en HTML autónomo. El HTML escapa todo el texto y no ejecuta nada.
+- Cada interpretación, explicación alternativa, caso negativo y límite lleva sus citas. Cada cita muestra seudónimo, marca temporal y versión de la transcripción, y enlaza al índice «Segmentos citados» (en la app, también a la codificación). Las interpretaciones descartadas no entran; su rastro sigue en la bitácora.
+- Si no hay explicaciones alternativas o casos negativos, el informe lo dice e invita a buscarlos, en lugar de omitir la sección (REQ-121).
+- «Decisiones metodológicas» se extraen de la bitácora (acciones humanas de pertinencia, versiones de guía, correcciones, fusiones, retiros, categorías, decisiones sobre IA y revisiones de interpretaciones), con su motivo cuando existe.
+- El libro de códigos del informe no incluye conteos (REQ-108).
+- El informe se presenta como borrador: no sustituye la redacción ni el juicio de la persona investigadora.
+
+## D-039 · Exportación e importación del proyecto
+- El JSON exporta todas las tablas del proyecto tal como están en SQLite, la bitácora y el audio en base64. El formato está en `docs/export-format.md`.
+- La importación siempre crea un proyecto nuevo y sustituye cada identificador, también los que aparecen dentro de textos JSON. Así se puede importar dos veces sin conflictos y el original no cambia.
+- Por seguridad (REQ-131, REQ-132), solo se aceptan tablas y columnas conocidas, y las sentencias SQL se construyen solo con nombres comprobados contra el esquema. Cada `project_id`, cada clave foránea y el destino de cada memo deben apuntar a filas del propio archivo, y las rutas de audio pasan por `resolveProjectPath`. Un archivo no puede escribir en otro proyecto ni fuera de su carpeta.
+- La inserción usa `defer_foreign_keys` dentro de una transacción. Si falla la escritura del audio, el proyecto recién creado se borra.
+- Las filas de bitácora importadas conservan el historial y se añade `project.imported`.
+- Límite del cuerpo: 200 MB, porque el audio viaja en base64.
+
+## D-040 · CSV
+- UTF-8 con BOM, para que las hojas de cálculo lean los acentos, separador coma y comillas dobles.
+- Un texto que empieza por `=`, `+`, `-` o `@` se precede de `'` para evitar la inyección de fórmulas.
+- Se exportan la bitácora y cuatro tablas de análisis (códigos, matriz, interpretaciones con una fila por cita, y segmentos de la última versión con sus códigos).
+
+## D-041 · Lista COREQ y SRQR
+- La lista registra, por ítem, un estado (`Sin revisar`, `Pendiente`, `Informado`, `No aplica`) y dónde lo informa el texto de la persona. No hay estado «cumple» y la API lo rechaza. El resumen muestra «X informados y Y que no aplican», sin porcentaje ni calificación (REQ-122).
+- Los nombres de los 32 ítems COREQ y los 21 SRQR son un resumen con palabras propias, agrupados por los dominios de cada lista. La numeración y la redacción se escribieron sin consultar los artículos: quedan **pendientes de verificación** contra Tong et al. (2007) y O'Brien et al. (2014), y la interfaz lo indica.
+- El ítem COREQ sobre saturación se pregunta como «si se discutió y cómo se decidió», con la aclaración de que la aplicación no la determina.

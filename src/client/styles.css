@@ -315,3 +315,47 @@ blockquote { margin: 0.25rem 0; padding-left: 0.7rem; border-left: 3px solid var
   .ai-suggestion .form-actions { display: grid; grid-template-columns: 1fr; }
 }
 q { quotes: '«' '»' '“' '”'; }
+
+/* Hito 6: informe, lista de apoyo, exportación e importación */
+.report-versions { list-style: none; padding: 0; display: grid; gap: 0.15rem; }
+.report-versions .link-button { padding-left: 0; }
+.report-view { border-top: 2px solid var(--line); margin-top: 1rem; }
+.report-view > h2:focus { outline: 2px solid var(--accent); outline-offset: 2px; }
+.report { max-width: 52rem; }
+.report h3 { margin-top: 1.4rem; border-bottom: 1px solid var(--line); padding-bottom: 0.15rem; }
+.report h4 { margin: 0.8rem 0 0.25rem; font-size: 1rem; }
+.report-context { display: grid; gap: 0.3rem; margin: 0.25rem 0; }
+.report-context dt { font-weight: 600; }
+.report-context dd { margin: 0 0 0.2rem; white-space: pre-wrap; }
+.report-entries { padding-left: 1.1rem; display: grid; gap: 0.5rem; }
+.report-entries > li > p { margin: 0 0 0.15rem; }
+.report .evidence { padding-left: 1rem; margin: 0.15rem 0; font-size: 0.95rem; }
+.report .evidence a { display: inline-flex; align-items: center; min-height: 2rem; }
+.evidence-index { padding-left: 1.1rem; display: grid; gap: 0.35rem; }
+.evidence-index li:focus, .evidence-index li:target { outline: 2px solid var(--accent); outline-offset: 2px; background: #eef3fb; }
+.report-decisions { padding-left: 1.1rem; font-size: 0.95rem; }
+.export-links li { padding: 0.15rem 0; }
+.export-links a { display: inline-flex; align-items: center; min-height: 2.25rem; }
+.checklist { padding-left: 1.6rem; display: grid; gap: 0.6rem; }
+.checklist-item { padding: 0.15rem 0 0.35rem; border-bottom: 1px solid var(--line); }
+.checklist-item[data-status='reported'] { border-left: 3px solid #2c6e3f; padding-left: 0.5rem; }
+.checklist-item[data-status='not_applicable'] { border-left: 3px solid var(--line); padding-left: 0.5rem; }
+.checklist-label { margin: 0 0 0.3rem; }
+.checklist-form { display: flex; flex-wrap: wrap; gap: 0.4rem 0.6rem; align-items: center; }
+.checklist-form .field-row { margin: 0; }
+.checklist-location { flex: 1 1 16rem; }
+.checklist-location input { width: 100%; }
+.checklist-item [role='status'] p { margin: 0.2rem 0 0; }
+.import-project { margin-top: 2rem; border-top: 1px solid var(--line); padding-top: 0.5rem; display: grid; gap: 0.35rem; justify-items: start; }
+.report-toc ul { columns: 2 14rem; padding-left: 1.1rem; margin: 0.4rem 0 0.8rem; }
+.report-toc a { display: inline-flex; align-items: center; min-height: 2.75rem; }
+.report h3:focus { outline: 2px solid var(--accent); outline-offset: 2px; }
+.report .evidence a { min-height: 2.75rem; }
+.report-references { font-size: 0.9rem; }
+.checklist { list-style: none; padding-left: 0; }
+.checklist-num { font-weight: 600; }
+.checklist-form button { min-height: 2.75rem; }
+.checklist-location { display: grid; gap: 0.15rem; }
+.checklist-location label { font-size: 0.85rem; color: var(--muted); }
+.checklist-domain > summary { cursor: pointer; display: flex; align-items: baseline; gap: 0.4rem; min-height: 2.75rem; }
+.checklist-domain > summary h3 { display: inline; margin: 0.4rem 0; }

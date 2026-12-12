@@ -16,6 +16,7 @@ import { protocolRoutes } from './routes/protocol.ts';
 import { sessionRoutes } from './routes/sessions.ts';
 import { createProviders, type TranscriptionProviders } from './transcription/index.ts';
 import { analysisRoutes } from './routes/analysis.ts';
+import { reportRoutes } from './routes/report.ts';
 import { AiProviderError, createAiConfig, type AiConfig } from './ai/index.ts';
 
 export interface AppDeps {
@@ -54,5 +55,6 @@ export function buildApp({ db, storage, registry = createProductionRegistry(), t
   protocolRoutes(app, db);
   sessionRoutes(app, db, storage, transcription);
   analysisRoutes(app, db, ai);
+  reportRoutes(app, db, storage);
   return app;
 }

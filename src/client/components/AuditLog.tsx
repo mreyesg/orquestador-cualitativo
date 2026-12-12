@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { es } from '../../i18n/es.ts';
 import type { AuditEventDto } from '../../shared/api.ts';
 import { formatClock } from '../../shared/session.ts';
@@ -79,6 +80,14 @@ function detail(e: AuditEventDto): string {
       const kind = I.kinds[d.kind as keyof typeof I.kinds] ?? String(d.kind);
       return d.to ? `${kind} · ${I.statuses[d.to as keyof typeof I.statuses] ?? String(d.to)}` : kind;
     }
+    case 'report.generated':
+      return es.report.versionLabel(Number(d.version), '').replace(/ · $/, '');
+    case 'checklist.updated':
+      return `${es.reporting.guidelines[d.guideline as 'coreq' | 'srqr']?.split(' (')[0] ?? String(d.guideline)} ${es.reporting.number(d.guideline as 'coreq' | 'srqr', Number(d.item))} · ${es.reporting.statuses[d.status as keyof typeof es.reporting.statuses] ?? String(d.status)}${d.location ? ` · ${String(d.location)}` : ''}`;
+    case 'project.exported':
+      return `JSON${Number(d.mediaFiles) ? ` · ${Number(d.mediaFiles)} audio` : ''}`;
+    case 'project.imported':
+      return `${Number(d.rows)} registros`;
     case 'pertinence.assessed':
     case 'pertinence.followed':
     case 'pertinence.proceeded_against': {
@@ -96,10 +105,17 @@ function detail(e: AuditEventDto): string {
   return '';
 }
 
+/** Eventos que se muestran antes de pedir la bitácora completa: evita páginas enormes en móvil. */
+const INITIAL = 25;
+
 export function AuditLog({ events }: { events: AuditEventDto[] }) {
+  const [all, setAll] = useState(false);
   if (events.length === 0) return <p className="empty">{es.sections.informe.auditEmpty}</p>;
   const c = es.sections.informe.columns;
+  const shown = all ? events : events.slice(0, INITIAL);
   return (
+    <>
+    {events.length > INITIAL && <p className="hint" role="status">{all ? es.sections.informe.showingAll(events.length) : es.sections.informe.showingLatest(INITIAL, events.length)}</p>}
     <table className="audit-table">
       <thead>
         <tr>
@@ -110,7 +126,7 @@ export function AuditLog({ events }: { events: AuditEventDto[] }) {
         </tr>
       </thead>
       <tbody>
-        {events.map((e) => (
+        {shown.map((e) => (
           <tr key={e.id} data-action={e.action}>
             <td data-label={c.when}>{fmt(e.occurredAt)}</td>
             <td data-label={c.actor}>{es.actors[e.actor]}</td>
@@ -120,5 +136,7 @@ export function AuditLog({ events }: { events: AuditEventDto[] }) {
         ))}
       </tbody>
     </table>
+    {events.length > INITIAL && !all && <div className="form-actions"><button type="button" className="secondary" onClick={() => setAll(true)}>{es.sections.informe.showAll(events.length)}</button></div>}
+    </>
   );
 }

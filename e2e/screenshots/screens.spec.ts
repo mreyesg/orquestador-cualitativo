@@ -208,6 +208,19 @@ test('capturas de las pantallas principales', async ({ page }, info) => {
   await expect(page.getByTestId('interpretations-interpretation').locator('li.interpretation')).toHaveCount(1);
   await shot(page, p, '08n-interpretaciones');
 
+  // Informe (hito 6).
+  await page.goto(`/#/p/${id}/informe`);
+  await page.getByRole('button', { name: es.report.generate }).click();
+  await expect(page.getByTestId('report-notice')).toHaveText(es.report.generated(1));
+  await shot(page, p, '08o-informe');
+  await page.getByRole('link', { name: es.reporting.link }).click();
+  const coreq29 = page.locator('li.checklist-item[data-key="coreq-29"]');
+  await coreq29.getByLabel(es.reporting.statusLabel('29', 'Citas presentadas e identificadas')).selectOption('reported');
+  await coreq29.getByLabel(es.reporting.locationLabel('29', 'Citas presentadas e identificadas')).fill('Resultados, tabla 2');
+  await coreq29.getByRole('button', { name: es.reporting.saveLabel('29') }).click();
+  await expect(page.locator('li.checklist-item[data-key="coreq-29"]')).toHaveAttribute('data-status', 'reported');
+  await shot(page, p, '08p-lista-coreq-srqr');
+
   for (const section of ['guia', 'protocolo', 'sesiones', 'datos', 'analisis', 'informe'] as const) {
     await nav(page).getByRole('link', { name: es.nav.sections[section], exact: true }).click();
     await expect(page.getByRole('heading', { level: 1, name: es.sections[section].heading })).toBeVisible();

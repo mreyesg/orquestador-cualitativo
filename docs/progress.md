@@ -199,10 +199,73 @@ Al rehacer las pruebas apareció un error real: el formulario del expediente se 
 - el estado de una interpretación se cambia con un botón, junto al motivo, y su etiqueta nombra la entrada;
 - otras correcciones menores: insignias sin cortes, «Acciones:» vacío en móvil, nota de conteos única, espaciado del formulario de memos y «Humano» accesible en los chips.
 
+## Hito 6 · Informe y exportación — cerrado (2026-12-11)
+
+**Hecho**
+- Informe versionado (REQ-120, REQ-121, D-038):
+  - cada generación es una instantánea inmutable (trigger `reports_immutable`, migración 007);
+  - contiene el contexto, las preguntas, el método, el libro de códigos (sin conteos), las categorías, la matriz y las interpretaciones con sus alternativas, casos negativos y límites;
+  - cada cita enlaza a su segmento con seudónimo, marca temporal y versión de la transcripción;
+  - incluye las decisiones metodológicas de la bitácora, las sugerencias de IA con su estado y las referencias;
+  - se ve en la aplicación (índice, enlaces a la evidencia, versiones anteriores) y se descarga en Markdown y en HTML autónomo.
+- Lista de apoyo COREQ (32 ítems) y SRQR (21 ítems) (REQ-122, D-041):
+  - cada ítem tiene un estado y dónde se informa;
+  - no hay cumplimiento automático; los recuentos son un registro de revisión, no una calificación;
+  - la redacción de los ítems queda pendiente de verificación contra los originales.
+- Exportación abierta (REQ-123, REQ-124, D-039, D-040, `docs/export-format.md`):
+  - un JSON reimportable con todas las tablas, la bitácora y el audio en base64;
+  - la bitácora en CSV y en JSON;
+  - cuatro tablas CSV (códigos, matriz, interpretaciones, segmentos) con BOM y protección contra fórmulas.
+- Importación desde el tablero. Crea un proyecto nuevo con identificadores nuevos y valida:
+  - la versión del esquema;
+  - las columnas;
+  - las claves foráneas;
+  - las rutas de los archivos.
+- Bitácora: detalle de las acciones nuevas y paginación (25 eventos más recientes y botón para ver todos).
+- Cartucho v0.6.0 con las capacidades `report.generate`, `report.checklist` y `project.export`.
+
+**Verificación de cierre:**
+- typecheck ✔ y lint ✔;
+- test ✔: 160 pruebas, 7 de ellas de integración de informe y exportación;
+- e2e ✔: 36 pruebas, en escritorio y móvil;
+- screenshots ✔: 68 capturas; se revisaron las de informe, lista, tablero e importación;
+- `acceptance --through 6` ✔: 30 en passing, con AC-060 y AC-061 entre ellas, y 4 pendientes del hito 7.
+
+**Revisión de methodology-reviewer:** sin bloqueos. Se corrigieron:
+- el texto sobre el método y la IA;
+- las interpretaciones, presentadas como lecturas provisionales y no como hallazgos;
+- el estado «Reformulada»;
+- la traducción de los estados en las decisiones;
+- la redacción de COREQ 17, 22 y 26 y de SRQR 15;
+- el prefijo S en SRQR;
+- la sección de referencias;
+- el aviso de que el informe no evalúa la calidad;
+- la nota sobre audio y transcripciones en la exportación;
+- el seudónimo «sin vincular» en la matriz.
+
+**Revisión de ui-verifier:** sin bloqueos. Se corrigieron:
+- el foco estable al guardar un ítem de la lista, con mensaje de estado;
+- los dominios plegables con su progreso;
+- la etiqueta visible «Dónde lo informas»;
+- los errores en `role=alert`;
+- el índice del informe;
+- el encabezado de versiones, que solo aparece cuando hay más de una;
+- la paginación de la bitácora;
+- las áreas táctiles de 44 px.
+
+**Problema de entorno al cerrar:** dos ejecuciones de `acceptance` fallaron porque el servidor de e2e dejó de responder a mitad de la ejecución. En una, las pruebas duraron unos 25 minutos con un límite de 30 s, lo que apunta a que el equipo se suspendió. Las ejecuciones siguientes pasaron completas.
+
 ## Siguiente paso exacto
-Hito 6 · Informe y exportación. Empezar por leer la sección del hito 6 en `docs/spec.md` y sus AC. Al cerrar, usar methodology-reviewer y ui-verifier.
+Hito 7 · Verificación final (REQ-001 a REQ-003, REQ-045, REQ-140 a REQ-142):
+- datos de demostración completos;
+- e2e del flujo principal en escritorio y móvil;
+- accesibilidad, incluido el informe axe en `artifacts/axe/`;
+- README y limitaciones.
+
+Empezar por leer la sección del hito 7 en `docs/spec.md` y sus AC. Al cerrar, usar ui-verifier.
 
 ## Problemas abiertos
+- Hito 6: la redacción y la numeración de los ítems COREQ y SRQR están pendientes de verificación contra los artículos originales (D-041). La importación carga todo en memoria (límite de 200 MB).
 - Audio sintético: falta un TTS local (ver D-008).
 - Decisiones pendientes de la persona usuaria: transcripción local con faster-whisper, idioma adicional. El adaptador de Anthropic está listo, pero no se ha probado con una clave real; hacerlo requiere su autorización (D-033).
 - Pendientes menores del hito 5:

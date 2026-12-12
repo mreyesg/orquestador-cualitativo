@@ -29,6 +29,8 @@ import { AnalysisOverview } from './analysis/AnalysisOverview.tsx';
 import { CodingView } from './analysis/CodingView.tsx';
 import { FrameworkMatrix } from './analysis/FrameworkMatrix.tsx';
 import { Interpretations } from './analysis/Interpretations.tsx';
+import { ReportPanel } from './report/ReportPanel.tsx';
+import { Checklist } from './report/Checklist.tsx';
 
 const SECTION_FIELDS: Record<PageKey, DossierFieldKey[]> = {
   inicio: [],
@@ -106,6 +108,7 @@ export function ProjectPage({ projectId, section, sub, itemId, onChanged }: { pr
       {section === 'analisis' && sub === 'codificacion' && itemId && <CodingView key={itemId} project={project} transcriptId={itemId} after={after} />}
       {section === 'analisis' && sub === 'marco' && <FrameworkMatrix project={project} after={after} />}
       {section === 'analisis' && sub === 'interpretaciones' && <Interpretations project={project} after={after} />}
+      {section === 'informe' && sub === 'lista' && <Checklist project={project} after={after} />}
       {section !== 'inicio' && section !== 'guia' && sub === null && <SectionBody project={project} section={section} audit={audit} after={after} onChanged={onChanged} />}
     </>
   );
@@ -200,6 +203,7 @@ function SectionBody({ project, section, audit, after, onChanged }: { project: P
         </>
       )}
 
+      {section === 'informe' && <ReportPanel project={project} after={after} />}
       {section === 'informe' && (
         <section aria-labelledby="audit-heading">
           <h2 id="audit-heading">{s.informe.auditHeading}</h2>

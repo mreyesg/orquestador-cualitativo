@@ -36,7 +36,7 @@ Migraciones en `src/server/db/migrations/NNN_*.sql`, aplicadas en orden al abrir
   - `instrument_versions` y `transcript_segments` no admiten actualización del contenido: los cambios crean versiones nuevas.
   - `ai_suggestions` exige que el estado `suggested` vaya sin fecha de decisión y que cualquier otro estado la tenga.
 
-## API (hitos 1 a 5)
+## API (hitos 1 a 6)
 
 Todas las entradas se validan con Zod (`src/shared/api.ts`, REQ-131). Errores: 400 validación o ruta insegura, 404 no existe, 409 confirmación incorrecta.
 
@@ -93,6 +93,13 @@ Todas las entradas se validan con Zod (`src/shared/api.ts`, REQ-131). Errores: 4
 | `POST/PATCH /api/projects/:id/memos` | Memos vinculados al proyecto, un código, una categoría, un participante o un segmento |
 | `PUT /api/projects/:id/matrix/cells` | Celda participante × categoría con resumen y segmentos de origen |
 | `POST/PATCH /api/projects/:id/interpretations` | Interpretaciones, alternativas, casos negativos y límites; citas textuales verificadas |
+| `GET/POST /api/projects/:id/reports` | Versiones del informe; generar una versión nueva (instantánea inmutable) |
+| `GET /api/projects/:id/reports/:reportId[/download?format=md|html]` | Modelo del informe; descarga en Markdown o HTML autónomo |
+| `GET /api/projects/:id/checklist` · `PUT …/checklist/:guideline/:itemKey` | Lista COREQ/SRQR: estado y dónde se informa cada ítem |
+| `GET /api/projects/:id/export/project.json` | Proyecto completo reimportable (ver `docs/export-format.md`) |
+| `GET /api/projects/:id/export/audit/:format` | Bitácora en `csv` o `json` |
+| `GET /api/projects/:id/export/csv/:table` | `codes`, `matrix`, `interpretations` o `segments` en CSV |
+| `POST /api/projects/import` | Crea un proyecto nuevo desde una exportación JSON (400 si no es válida) |
 
 ## Cartuchos (hito 1)
 

@@ -6,6 +6,7 @@ import { useHelpLevel } from '../helpLevel.tsx';
 import { api } from '../api.ts';
 import { href } from '../router.ts';
 import { AiText, IndicatorText, PendingText } from '../components/Indicators.tsx';
+import { ImportProject } from './report/ImportProject.tsx';
 
 const fmt = (iso: string) => new Date(iso).toLocaleString('es', { dateStyle: 'medium', timeStyle: 'short' });
 
@@ -87,6 +88,7 @@ export function Dashboard({ projects, onChanged }: { projects: ProjectSummary[] 
           <p className="hint">{es.indicator.note}</p>
         </>
       )}
+      <ImportProject onChanged={onChanged} />
     </>
   );
 }

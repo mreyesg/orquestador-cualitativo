@@ -3,7 +3,7 @@ import type { HelpKey, SectionKey } from '../i18n/es.ts';
 
 export const SECTIONS: SectionKey[] = ['diseno', 'guia', 'protocolo', 'sesiones', 'datos', 'analisis', 'informe'];
 export type PageKey = SectionKey | 'inicio';
-const SUBS: Partial<Record<PageKey, string[]>> = { diseno: ['pertinencia'], guia: ['editar', 'importar', 'revision', 'matriz'], protocolo: ['setting', 'consentimiento', 'manejo', 'pilotaje'], sesiones: ['sesion'], datos: ['transcripcion'], analisis: ['codificacion', 'marco', 'interpretaciones'] };
+const SUBS: Partial<Record<PageKey, string[]>> = { diseno: ['pertinencia'], guia: ['editar', 'importar', 'revision', 'matriz'], protocolo: ['setting', 'consentimiento', 'manejo', 'pilotaje'], sesiones: ['sesion'], datos: ['transcripcion'], analisis: ['codificacion', 'marco', 'interpretaciones'], informe: ['lista'] };
 /** Subrutas que identifican un registro concreto: «#/p/<id>/sesiones/sesion/<sesión>». */
 const SUBS_WITH_ID = new Set(['sesion', 'transcripcion', 'codificacion']);
 

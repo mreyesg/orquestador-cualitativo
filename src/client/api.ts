@@ -13,6 +13,8 @@ import {
   AiStatusDto, AnalysisDto, CategoryDto, CellDto, CodeDto, CodingDto, InterpretationDto, MemoDto, SearchResultDto, SuggestionDto,
   type CategoryInput, type CellInput, type CodeInput, type InterpretationInput, type InterpretationPatch, type MemoInput, type SuggestionDecision,
 } from '../shared/analysis.ts';
+import { ChecklistItemDto, ReportDto, ReportSummaryDto, type ChecklistStatus, type Guideline } from '../shared/report.ts';
+import { ProjectImportResult, type CsvTable } from '../shared/exchange.ts';
 import { ProviderDto, TranscriptDto, TranscriptSummaryDto, type CorrectionInput, type ImportTranscriptInput, type LocalTranscriptInput, type ManualTranscriptInput } from '../shared/transcript.ts';
 
 async function request<T extends z.ZodType>(schema: T, method: string, url: string, body?: unknown): Promise<z.infer<T>> {
@@ -118,4 +120,15 @@ export const api = {
   saveCell: (id: string, body: CellInput) => request(CellDto, 'PUT', `/api/projects/${id}/matrix/cells`, body),
   createInterpretation: (id: string, body: InterpretationInput) => request(InterpretationDto, 'POST', `/api/projects/${id}/interpretations`, body),
   updateInterpretation: (id: string, iid: string, patch: InterpretationPatch) => request(InterpretationDto, 'PATCH', `/api/projects/${id}/interpretations/${iid}`, patch),
+  reports: (id: string) => request(z.array(ReportSummaryDto), 'GET', `/api/projects/${id}/reports`),
+  report: (id: string, reportId: string) => request(ReportDto, 'GET', `/api/projects/${id}/reports/${reportId}`),
+  generateReport: (id: string) => request(ReportDto, 'POST', `/api/projects/${id}/reports`),
+  reportDownloadUrl: (id: string, reportId: string, format: 'md' | 'html') => `/api/projects/${id}/reports/${reportId}/download?format=${format}`,
+  checklist: (id: string) => request(z.array(ChecklistItemDto), 'GET', `/api/projects/${id}/checklist`),
+  saveChecklistItem: (id: string, guideline: Guideline, itemKey: string, body: { status: ChecklistStatus; location: string }) =>
+    request(ChecklistItemDto, 'PUT', `/api/projects/${id}/checklist/${guideline}/${itemKey}`, body),
+  exportProjectUrl: (id: string) => `/api/projects/${id}/export/project.json`,
+  exportAuditUrl: (id: string, format: 'csv' | 'json') => `/api/projects/${id}/export/audit/${format}`,
+  exportCsvUrl: (id: string, table: CsvTable) => `/api/projects/${id}/export/csv/${table}`,
+  importProject: (data: unknown) => request(ProjectImportResult, 'POST', '/api/projects/import', data),
 };

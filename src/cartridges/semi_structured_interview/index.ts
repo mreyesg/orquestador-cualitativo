@@ -17,7 +17,7 @@ export const semiStructuredInterview: Cartridge = {
   manifest: {
     id: 'semi_structured_interview',
     name: 'Entrevista semiestructurada',
-    version: '0.5.0',
+    version: '0.6.0',
     family: 'collection',
     purpose: 'Apoyar a la persona investigadora en el diseño, la conducción y el análisis de entrevistas semiestructuradas que ella misma conduce.',
     methodologyRefs: ['kallio2016', 'castillo2016', 'gale2013', 'tong2007', 'obrien2014', 'dempsey2016'],
@@ -57,6 +57,9 @@ export const semiStructuredInterview: Cartridge = {
       { id: 'analysis.ai_suggestions', description: 'Sugerencias de códigos con procedencia y evidencia; no cambian datos hasta que la persona las acepta o modifica.', requiresHumanApproval: true },
       { id: 'analysis.framework_matrix', description: 'Categorías deductivas e inductivas, memos y matriz participante × categoría con enlaces a los segmentos de origen.', requiresHumanApproval: true },
       { id: 'analysis.interpretations', description: 'Interpretaciones provisionales, explicaciones alternativas, casos negativos y límites con citas textuales verificadas.', requiresHumanApproval: true },
+      { id: 'report.generate', description: 'Borrador de informe versionado con evidencia enlazada, límites, casos negativos, decisiones y sugerencias de IA; en Markdown y HTML.', requiresHumanApproval: true },
+      { id: 'report.checklist', description: 'Lista COREQ y SRQR para indicar dónde se informa cada ítem, sin declarar cumplimiento.', requiresHumanApproval: true },
+      { id: 'project.export', description: 'Exportación abierta del expediente (JSON reimportable, CSV) y de la bitácora (CSV y JSON).', requiresHumanApproval: false },
     ],
     validationRules: [
       { id: 'guide.items_linked', description: 'Cada pregunta de entrevista debería vincularse con una pregunta u objetivo de investigación.' },
@@ -106,6 +109,9 @@ export const semiStructuredInterview: Cartridge = {
     'analysis.ai_suggestions': () => ({ handledBy: 'POST /api/projects/:id/ai/suggestions' }),
     'analysis.framework_matrix': () => ({ handledBy: 'PUT /api/projects/:id/matrix/cells' }),
     'analysis.interpretations': () => ({ handledBy: 'POST /api/projects/:id/interpretations' }),
+    'report.generate': () => ({ handledBy: 'POST /api/projects/:id/reports' }),
+    'report.checklist': () => ({ handledBy: 'PUT /api/projects/:id/checklist/:guideline/:itemKey' }),
+    'project.export': () => ({ handledBy: 'GET /api/projects/:id/export/project.json' }),
     'context.missing_inputs': (ctx) =>
       INPUTS.filter(({ field }) => {
         const { status } = ctx.readField(field);
