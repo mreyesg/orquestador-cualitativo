@@ -195,3 +195,41 @@ La migración 005 protegía `transcript_id` de `ai_suggestions` con el trigger d
 - La lista registra, por ítem, un estado (`Sin revisar`, `Pendiente`, `Informado`, `No aplica`) y dónde lo informa el texto de la persona. No hay estado «cumple» y la API lo rechaza. El resumen muestra «X informados y Y que no aplican», sin porcentaje ni calificación (REQ-122).
 - Los nombres de los 32 ítems COREQ y los 21 SRQR son un resumen con palabras propias, agrupados por los dominios de cada lista. La numeración y la redacción se escribieron sin consultar los artículos: quedan **pendientes de verificación** contra Tong et al. (2007) y O'Brien et al. (2014), y la interfaz lo indica.
 - El ítem COREQ sobre saturación se pregunta como «si se discutió y cómo se decidió», con la aclaración de que la aplicación no la determina.
+
+## D-042 · Proyecto de demostración y audio sintético
+- `npm run seed:demo` construye el proyecto a través de la API (`app.inject`), con las mismas validaciones y la misma bitácora que la interfaz. Los textos sintéticos están en `demo/project/` (borrador de guía, cuatro VTT y unas notas). El proyecto se marca con `is_demo = 1`, así que solo admite seudónimos.
+- Idempotencia (REQ-142): si existe un proyecto de demostración, el comando no hace nada. `--reset` borra ese proyecto y solo ese, con la confirmación por título de siempre, y lo vuelve a crear. Nunca toca otros proyectos.
+- El seed usa siempre el proveedor de IA de demostración, aunque `.env` configure Anthropic: sembrar no debe enviar datos fuera del equipo.
+- Audio (REQ-140, cierra lo pendiente de D-008): no hay `espeak-ng` ni Piper instalados, e instalarlos requiere autorización. Se usa la alternativa que admite la especificación: un archivo de prueba sin voz humana. Es un WAV de 8 kHz y 8 bits, generado en código de forma determinista, con un tono suave durante cada turno de la transcripción (440 Hz para quien entrevista, 330 Hz para la persona participante). Su transcripción se escribió a mano y está sincronizada con los tonos.
+- P04 no dio permiso de grabación: su sesión no tiene audio y su transcripción viene de notas, sin marcas temporales. Así se ve cómo el informe muestra «sin tiempo».
+
+## D-043 · Frases prohibidas (REQ-002)
+- `tests/integration/forbidden-phrases.test.ts` busca afirmaciones de:
+  - validación del instrumento, la guía o el estudio;
+  - garantía de rigor, de validez o de confidencialidad;
+  - saturación alcanzada o datos suficientes;
+  - aprobación ética;
+  - cumplimiento de COREQ o SRQR;
+  - conteos presentados como importancia.
+- Recorre `src/`, `demo/`, el README y cada exportación del proyecto de demostración: informe en Markdown y HTML, JSON, bitácora y tablas CSV.
+- Se buscan afirmaciones, no palabras: la aplicación sí debe decir que no valida ni determina la saturación. Una coincidencia se admite si, en la misma cláusula (sin cruzar comas ni puntos) y dentro de las seis palabras anteriores, hay una negación: «no», «ni», «nunca», «sin» o «tampoco». «Sin embargo», «no obstante», «no solo» y «no hay duda de que» no cuentan como negación.
+- La prueba comprueba primero que el detector encuentra afirmaciones, incluidos casos difíciles como «Sin embargo, la aplicación valida el instrumento» o «La guía, sin cambios, ha sido validada».
+
+## D-044 · Flujo principal compartido entre e2e y capturas
+- El recorrido completo vive en `e2e/flows/main-flow.ts` y recibe una función `step` por pantalla.
+- `npm run screenshots` la usa para hacer capturas.
+- `e2e/main-flow.spec.ts` la usa para comprobar en cada pantalla, ya con datos, que no hay desbordamiento horizontal ni violaciones axe serious o critical (AC-072, AC-073).
+- El informe axe completo de cada pantalla, con violaciones de cualquier severidad, queda en `artifacts/axe/<proyecto>/<pantalla>.json`. Cierra lo pendiente desde el hito 1.
+- Las capturas incluyen además el proyecto de demostración (`14-demo-*`). Se siembra en la carpeta de datos temporal de la ejecución y se borra al terminar.
+
+## D-045 · Correcciones de accesibilidad del cierre
+- El enlace «Saltar al contenido» usaba `href="#main"`. Con el router basado en el hash, eso cambiaba de ruta. Ahora mueve el foco a `<main>` sin navegar; lo comprueba una prueba de teclado.
+- El aviso de prototipo quedaba fuera de toda región (axe `region`). Ahora está dentro del `<header>`.
+- Los botones de versiones de una transcripción tenían un `aria-label` que no contenía su texto visible (axe `label-content-name-mismatch`, serious). Ahora el texto accesible añade un prefijo oculto al visible.
+- En el informe, el detalle de una interpretación cambiada de estado muestra el estado nuevo («Descartada», «Reformulada») junto al motivo.
+
+## D-046 · e2e sin Vite en ejecución
+- Causa del fallo intermitente de e2e y de `acceptance` (hitos 3 a 7): con `DEBUG=pw:webserver` se vio que el proceso que cae es el de Vite (`exited with code 3221226505`, es decir 0xC0000409, un cierre nativo en Windows). Ocurre también con `vite preview`, que solo sirve estáticos y hace de proxy. El servidor de la API no registraba errores: lo cerraba `concurrently -k` al caer Vite, y por eso las pruebas veían `ECONNREFUSED`.
+- Ahora `dev:e2e` compila el cliente (`vite build --outDir dist/e2e`) y arranca solo Fastify. Con `CLIENT_DIR`, Fastify sirve esos archivos desde el mismo puerto que la API (3101), sin proxy (`src/server/static.ts`).
+- El servicio estático solo se activa con esa variable, no sale de la carpeta indicada, devuelve `index.html` para cualquier otra ruta y nunca tapa `/api`. Tiene prueba de integración.
+- `npm run dev` no cambia: Vite en 5173 con proxy a 3001. Sustituye lo dicho sobre los puertos de e2e en D-005 y sobre `--bypass-lock` en D-032: e2e ya no lanza Vite y no choca con `npm run dev`.

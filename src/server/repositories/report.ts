@@ -55,10 +55,10 @@ const STATUS_LABELS: Record<string, string> = { ...es.analysis.interpretations.s
 
 function decisionDetail(details: Record<string, unknown>): string | null {
   const parts: string[] = [];
-  for (const k of ['label', 'targetLabel', 'finalLabel', 'status', 'justification', 'reason', 'changeReason']) {
+  for (const k of ['label', 'targetLabel', 'finalLabel', 'status', 'to', 'justification', 'reason', 'changeReason']) {
     const raw = details[k];
     // Los estados se guardan en inglés en la bitácora; el informe los muestra en español.
-    const v = k === 'status' && typeof raw === 'string' ? (STATUS_LABELS[raw] ?? raw) : raw;
+    const v = (k === 'status' || k === 'to') && typeof raw === 'string' ? (STATUS_LABELS[raw] ?? raw) : raw;
     if (typeof v === 'string' && v.trim() && !parts.includes(v.trim())) parts.push(v.trim());
   }
   return parts.length ? parts.join(' · ') : null;

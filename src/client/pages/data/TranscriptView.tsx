@@ -63,7 +63,8 @@ export function TranscriptView({ project, transcriptId, after }: { project: Proj
               {v.id === tr.version.id ? (
                 <span>{t.versionItem(v.versionNumber, origins[v.origin], fmtDate(v.createdAt), v.changeReason)} <span className="hint">{t.current}</span></span>
               ) : (
-                <button type="button" className="link-button" aria-label={t.viewing(v.versionNumber)} onClick={() => { setMessage(null); setVersionId(v.id); }}>
+                <button type="button" className="link-button" onClick={() => { setMessage(null); setVersionId(v.id); }}>
+                  <span className="visually-hidden">{t.viewing(v.versionNumber)}: </span>
                   {t.versionItem(v.versionNumber, origins[v.origin], fmtDate(v.createdAt), v.changeReason)}
                 </button>
               )}

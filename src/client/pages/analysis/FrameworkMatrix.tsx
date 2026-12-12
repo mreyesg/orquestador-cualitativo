@@ -56,7 +56,7 @@ export function FrameworkMatrix({ project, after }: { project: ProjectDetail; af
                 {data.categories.map((c) => {
                   const x = cell(p.id, c.id);
                   return (
-                    <td key={c.id} data-label={c.label} className="matrix-cell" data-testid={`cell-${p.pseudonym}-${c.label}`}>
+                    <td key={c.id} data-label={`${c.label} · ${es.analysis.kinds[c.kind]}`} className="matrix-cell" data-testid={`cell-${p.pseudonym}-${c.label}`}>
                       {x?.summary ? <p>{x.summary}</p> : <p className="empty">{t.emptyCell}</p>}
                       {x && x.segments.length > 0 && (
                         <ul className="cell-sources" aria-label={t.sources}>

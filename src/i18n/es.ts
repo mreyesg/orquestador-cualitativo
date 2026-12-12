@@ -80,8 +80,8 @@ export const es = {
     from_scratch: { label: 'Desde cero, con orientación', hint: 'Defines problema, propósito y preguntas, evalúas la pertinencia y construyes la guía.' },
     from_questions: { label: 'Ya tengo preguntas de investigación', hint: 'Registras tus preguntas y pasas a construir la guía.' },
     import_guide: { label: 'Ya tengo un borrador de guía', hint: 'Importas el borrador y revisas cada pregunta.' },
-    collected_data: { label: 'Ya tengo entrevistas o transcripciones', hint: 'Registras el contexto mínimo; la carga de datos llega en una etapa posterior del prototipo.' },
-    direct_analysis: { label: 'Voy directo al análisis', hint: 'Registras el contexto mínimo; el análisis llega en una etapa posterior del prototipo.' },
+    collected_data: { label: 'Ya tengo entrevistas o transcripciones', hint: 'Registras el contexto mínimo y vas a Datos para cargar tus transcripciones.' },
+    direct_analysis: { label: 'Voy directo al análisis', hint: 'Registras el contexto mínimo y vas a Análisis.' },
   } satisfies Record<EntryPoint, { label: string; hint: string }>,
   onboarding: {
     heading: 'Contexto mínimo',

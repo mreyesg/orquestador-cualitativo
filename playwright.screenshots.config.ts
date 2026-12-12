@@ -6,6 +6,7 @@ export default defineConfig({
   ...base,
   testDir: 'e2e/screenshots',
   testIgnore: [],
+  globalSetup: undefined,
   fullyParallel: false,
   workers: 1,
 });

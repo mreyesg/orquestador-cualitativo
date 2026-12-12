@@ -16,7 +16,7 @@ tests/           Vitest (unit, integration) y fixtures
 e2e/             Playwright (desktop 1280x800, mobile 390x844) y capturas
 ```
 
-En desarrollo, `npm run dev` arranca dos procesos: Fastify en `127.0.0.1:3001` y Vite en `127.0.0.1:5173`, que redirige `/api` al servidor. Las pruebas e2e usan sus propios puertos (3101 y 5273) y su propia carpeta de datos (`data/test-e2e`).
+En desarrollo, `npm run dev` arranca dos procesos: Fastify en `127.0.0.1:3001` y Vite en `127.0.0.1:5173`, que redirige `/api` al servidor. Las pruebas e2e compilan el cliente y lo sirve el propio Fastify en `127.0.0.1:3101`, sin Vite en ejecución (D-046), con una carpeta de datos temporal propia.
 
 ## Dónde se almacenan los datos (REQ-133)
 

@@ -255,24 +255,87 @@ Al rehacer las pruebas apareció un error real: el formulario del expediente se 
 
 **Problema de entorno al cerrar:** dos ejecuciones de `acceptance` fallaron porque el servidor de e2e dejó de responder a mitad de la ejecución. En una, las pruebas duraron unos 25 minutos con un límite de 30 s, lo que apunta a que el equipo se suspendió. Las ejecuciones siguientes pasaron completas.
 
-## Siguiente paso exacto
-Hito 7 · Verificación final (REQ-001 a REQ-003, REQ-045, REQ-140 a REQ-142):
-- datos de demostración completos;
-- e2e del flujo principal en escritorio y móvil;
-- accesibilidad, incluido el informe axe en `artifacts/axe/`;
-- README y limitaciones.
+## Hito 7 · Verificación final — cerrado (2026-12-12)
 
-Empezar por leer la sección del hito 7 en `docs/spec.md` y sus AC. Al cerrar, usar ui-verifier.
+**Hecho**
+- Proyecto de demostración (REQ-140 a REQ-142, D-042):
+  - `npm run seed:demo` construye por la API «Servicios digitales en la vida adulta (demostración)»;
+  - es idempotente, y `--reset` solo reemplaza ese proyecto;
+  - siempre usa la IA de demostración, sin salir del equipo.
+- Contenido del proyecto:
+  - cinco participantes ficticios; P04 sin grabación, con notas reconstruidas;
+  - una guía importada y revisada con cambios aceptados, editados y rechazados, más una versión tras el pilotaje;
+  - un audio WAV de prueba sin voz humana, sincronizado con la transcripción de P01;
+  - una corrección versionada;
+  - sugerencias de IA aceptada, modificada, rechazada y dos sin decidir;
+  - categorías deductivas y emergentes, entre ellas la distancia entre autodescripción y lo que se relata;
+  - matriz, memos, interpretaciones (una reformulada y una descartada), explicación alternativa, caso negativo, límites, lista COREQ/SRQR anotada e informe.
+- AC-070 (REQ-002, D-043): detector de afirmaciones prohibidas, con una heurística de negación por cláusula. Recorre `src/`, `demo/`, el README y todas las exportaciones del proyecto de demostración.
+- AC-071: prueba de integración del contenido, de la idempotencia y de `--reset`. `scripts.test.ts` siembra ahora en una carpeta temporal y nunca toca `data/`.
+- AC-072 y AC-073 (REQ-045, D-044):
+  - el flujo principal está en `e2e/flows/main-flow.ts` y lo comparten e2e y las capturas;
+  - en e2e se comprueban axe y el desbordamiento horizontal en cada pantalla, en escritorio y móvil, y también en las pantallas del proyecto de demostración, que siembra un `globalSetup`;
+  - hay una prueba de navegación con teclado;
+  - `artifacts/axe/` guarda 72 informes, sin violaciones de ninguna severidad.
+- Accesibilidad (D-045), corregido:
+  - el enlace «Saltar al contenido» cambiaba la ruta del router;
+  - el aviso de prototipo estaba fuera de toda región;
+  - los botones de versión de una transcripción tenían un nombre accesible distinto del texto visible (serious).
+- Inestabilidad de e2e resuelta (D-046):
+  - la causa era Vite, que cae con un cierre nativo (0xC0000409) incluso en modo preview, y `concurrently -k` arrastraba a la API;
+  - ahora e2e compila el cliente y lo sirve Fastify (`CLIENT_DIR`), sin Vite en ejecución.
+- README reescrito con inicio rápido, proyecto de demostración, exportación y límites.
+
+**Verificación de cierre:**
+- typecheck ✔ y lint ✔;
+- test ✔: 166 pruebas;
+- e2e ✔: 42 pruebas;
+- screenshots ✔: incluyen las del proyecto de demostración (`14-*`); revisadas;
+- `acceptance --through 7` ✔: 34 de 34 en passing.
+
+**Revisión de methodology-reviewer:** sin bloqueos. Se corrigieron:
+- P01 ya no figura como «poco hábil»;
+- desaparece la «modestia», que suponía un juicio sobre la habilidad;
+- el caso negativo y la interpretación de ayuda se formulan sin «patrón» ni «sobre todo»;
+- ya no se infiere el género de P03;
+- P04 aparece como notas reconstruidas, no como citas literales;
+- el motivo del rechazo de «Rutinas de uso» se reescribió;
+- «Temor al fraude expresado» y «Dice que le da miedo» sustituyen a las formulaciones que afirmaban un estado emocional;
+- la nota de sesión ya no habla de la voz;
+- «Barreras de conexión o del sistema»;
+- SRQR-21 queda como «Informado»;
+- el planteamiento se marca como ficticio;
+- la etiqueta de quien entrevista está unificada;
+- el README menciona la suficiencia de datos;
+- se reforzaron la heurística, los patrones y el alcance de AC-070.
+
+**Revisión de ui-verifier:** sin bloqueos. Se corrigieron:
+- los textos obsoletos de los puntos de entrada «Ya tengo entrevistas» y «Voy directo al análisis»;
+- falta de axe en las pantallas de demostración;
+- la codificación en móvil, ahora compacta;
+- el interlineado de las citas con enlaces de tiempo;
+- el tipo de categoría en la matriz apilada;
+- el área de los botones de tiempo;
+- márgenes en «Por revisar» y en la línea de estado.
+
+## Siguiente paso exacto
+Los siete hitos de la especificación están cerrados. No hay un hito siguiente definido. Opciones, a decidir por la persona usuaria:
+- probar el adaptador de Anthropic con una clave real (requiere autorización);
+- instalar Whisper local;
+- verificar la redacción de COREQ y SRQR contra los artículos;
+- atender los pendientes menores de abajo.
 
 ## Problemas abiertos
+- Pendientes menores de ui-verifier (hito 7):
+  - los selectores de archivo nativos muestran el texto en el idioma del navegador («Choose File» en Chromium headless);
+  - la matriz de la guía en móvil muestra valores vacíos sin «Sin definir».
 - Hito 6: la redacción y la numeración de los ítems COREQ y SRQR están pendientes de verificación contra los artículos originales (D-041). La importación carga todo en memoria (límite de 200 MB).
-- Audio sintético: falta un TTS local (ver D-008).
+- Audio sintético: es un archivo de prueba sin voz (D-042). Un TTS local (espeak-ng o Piper) requiere instalarlo con autorización.
 - Decisiones pendientes de la persona usuaria: transcripción local con faster-whisper, idioma adicional. El adaptador de Anthropic está listo, pero no se ha probado con una clave real; hacerlo requiere su autorización (D-033).
 - Pendientes menores del hito 5:
   - la pista «Escribe al menos 3 caracteres» sigue visible justo después de guardar una entrada;
   - `isInterviewerSpeaker` reconoce etiquetas habituales; otras etiquetas de quien entrevista no se detectan;
   - las aplicaciones de versiones anteriores no se pueden trasladar a la versión nueva.
-- Sin informe axe en archivo (`artifacts/axe/`): pendiente desde el hito 1.
 - Pendientes menores de las revisiones del hito 2:
   - el detector de preguntas cerradas marca también las de cierre («¿Hay algo más…?») y las preguntas con sondeo como dobles: `detectRisks` no recibe el tipo de pregunta;
   - la importación no avisa de preguntas de investigación casi duplicadas;
@@ -280,7 +343,7 @@ Empezar por leer la sección del hito 7 en `docs/spec.md` y sus AC. Al cerrar, u
   - panel de ayuda al final de páginas largas en móvil;
   - «Guardar título» deshabilitado sin explicación;
   - celdas vacías en la matriz móvil;
-- Fallo nativo intermitente de Vite 8 en Windows (código 0xC0000409) durante `npm run screenshots`: tres veces en la primera ejecución con las páginas nuevas del hito 3, y ninguna en las 7 ejecuciones siguientes. El servidor de la app no registró errores. En el hito 5 se repitió dos veces durante e2e (`ECONNREFUSED 127.0.0.1:5273` a mitad de la ejecución); la siguiente ejecución pasó completa. Si sigue ocurriendo, valorar `vite build` + `vite preview` para e2e.
+- Fallo nativo de Vite 8 en Windows (0xC0000409): ya no afecta a e2e ni a las capturas (D-046). `npm run dev` sigue usando Vite; si se cae, basta con reiniciarlo.
 - Pendientes menores de ui-verifier (hito 3):
   - los selectores de estado del expediente no tienen etiqueta visible;
   - los textareas de protocolo no quedan a la misma altura en escritorio;

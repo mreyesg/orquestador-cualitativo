@@ -114,8 +114,8 @@ export function CodingView({ project, transcriptId, after }: { project: ProjectD
                       <button type="button" className="link-button" aria-label={t.play(formatClock(s.startMs))} onClick={() => playFrom(s.startMs!)}>{formatClock(s.startMs)}</button>
                     ) : formatClock(s.startMs)}
                   </td>
-                  <td data-label={t.columns.speaker}>{s.speaker ?? <span className="hint">{es.transcripts.view.noSpeaker}</span>}</td>
-                  <td data-label={t.columns.text}>
+                  <td data-label={t.columns.speaker} className="speaker-cell">{s.speaker ?? <span className="hint">{es.transcripts.view.noSpeaker}</span>}</td>
+                  <td data-label={t.columns.text} className="text-cell">
                     <p className="segment-text">{s.text}</p>
                     {apps.length > 0 && (
                       <ul className="code-chips">

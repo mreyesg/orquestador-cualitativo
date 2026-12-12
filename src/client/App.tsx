@@ -62,20 +62,33 @@ export function App() {
 
   return (
     <>
-      <a className="skip-link" href="#main">{es.app.skipToContent}</a>
-      <div className="prototype-notice" role="note">{es.prototypeNotice}</div>
-      <header className="app-header">
-        <a className="app-name" href={href.dashboard()}>{es.app.name}</a>
-        <div className="header-tools">
-          <label className="level-select">
-            {es.helpLevel.label}
-            <select value={level} onChange={(e) => setLevel(e.target.value as HelpLevel)}>
-              {HelpLevel.options.map((l) => <option key={l} value={l}>{es.helpLevel.levels[l]}</option>)}
-            </select>
-          </label>
-          {!helpOpen && (
-            <button type="button" className="link-button" onClick={() => toggleHelp(true)}>{es.help.open}</button>
-          )}
+      {/* El router usa el hash: el enlace mueve el foco sin cambiar la ruta. */}
+      <a
+        className="skip-link"
+        href="#main"
+        onClick={(e) => {
+          e.preventDefault();
+          document.getElementById('main')?.focus();
+        }}
+      >
+        {es.app.skipToContent}
+      </a>
+      {/* El aviso va dentro de la cabecera (región banner) para que axe lo encuentre en una región. */}
+      <header>
+        <div className="prototype-notice" role="note">{es.prototypeNotice}</div>
+        <div className="app-header">
+          <a className="app-name" href={href.dashboard()}>{es.app.name}</a>
+          <div className="header-tools">
+            <label className="level-select">
+              {es.helpLevel.label}
+              <select value={level} onChange={(e) => setLevel(e.target.value as HelpLevel)}>
+                {HelpLevel.options.map((l) => <option key={l} value={l}>{es.helpLevel.levels[l]}</option>)}
+              </select>
+            </label>
+            {!helpOpen && (
+              <button type="button" className="link-button" onClick={() => toggleHelp(true)}>{es.help.open}</button>
+            )}
+          </div>
         </div>
       </header>
       <nav className="app-nav" aria-label={es.nav.label}>

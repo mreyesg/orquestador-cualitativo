@@ -359,3 +359,16 @@ q { quotes: '«' '»' '“' '”'; }
 .checklist-location label { font-size: 0.85rem; color: var(--muted); }
 .checklist-domain > summary { cursor: pointer; display: flex; align-items: baseline; gap: 0.4rem; min-height: 2.75rem; }
 .checklist-domain > summary h3 { display: inline; margin: 0.4rem 0; }
+
+/* Cierre del hito 7: revisión de interfaz */
+/* Enlaces de tiempo dentro de citas: el área táctil sale del relleno, sin alterar el interlineado. */
+.cell-sources a, .quotes a.clock, .report .evidence a { display: inline; padding: 0.45rem 0.1rem; }
+.segments td.clock .link-button { min-height: 2rem; padding: 0.25rem 0; }
+.ai-panel h3 { margin-top: 1rem; }
+.project-indicators { margin-bottom: 0.4rem; padding-bottom: 0.4rem; border-bottom: 1px solid var(--line); }
+@media (max-width: 760px) {
+  /* Codificación en móvil: casilla, tiempo y hablante en una fila; el texto y sus códigos debajo. */
+  .coding-segments tr { display: grid; grid-template-columns: auto auto minmax(0, 1fr); align-items: center; column-gap: 0.75rem; }
+  .coding-segments td.text-cell { grid-column: 1 / -1; }
+  .coding-segments td[data-label]::before { content: none; }
+}
