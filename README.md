@@ -98,6 +98,7 @@ Límites conocidos del prototipo:
 
 ## Documentación
 
+- `CONTRIBUTING.md`: cómo colaborar (ramas, pull requests, revisión y reglas del proyecto).
 - `docs/spec.md`: especificación y requisitos (`REQ-xxx`).
 - `docs/architecture.md`: arquitectura y API.
 - `docs/decisions.md`: decisiones de diseño.

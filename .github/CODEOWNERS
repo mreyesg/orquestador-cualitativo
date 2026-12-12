@@ -1,0 +1,7 @@
+# Archivos que definen las reglas del proyecto: sus cambios requieren la aprobación de quien mantiene el repositorio.
+# El resto del código lo puede aprobar cualquier colaborador.
+/CLAUDE.md                       @mreyesg
+/.claude/                        @mreyesg
+/.github/                        @mreyesg
+/docs/spec.md                    @mreyesg
+/docs/methodology-sources.md     @mreyesg

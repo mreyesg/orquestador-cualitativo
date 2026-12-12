@@ -66,6 +66,15 @@ Un hito solo está cerrado cuando `npm run typecheck && npm run lint && npm test
 - No reduzcas requisitos ni borres o debilites pruebas para obtener verde. Si un requisito es inviable en el entorno, deja la prueba como `skip` con motivo y regístralo en `docs/decisions.md`.
 - Si un enfoque falla, investiga y prueba otro antes de detenerte.
 
+## Trabajo en equipo
+
+El repositorio es compartido (ver `CONTRIBUTING.md`). `main` está protegida y todo entra por pull request.
+
+- Antes de editar, comprueba la rama con `git status`. Si estás en `main`, crea una rama (`feat/`, `fix/`, `docs/`, `test/`, `refactor/`, `chore/`) y trabaja en ella.
+- Al cerrar un trabajo: las cuatro verificaciones, capturas si cambia la interfaz, y commit en la rama. No hagas push ni abras el pull request sin que la persona usuaria lo pida.
+- Numeración compartida (`D-xxx`, `REQ-xxx`, `AC-xxx`, migraciones): usa el siguiente número libre en `main` actualizada; si choca al integrar, renumera lo tuyo.
+- Para integrar `main` en tu rama usa `git merge main`, nunca rebase ni push forzado.
+
 ## Requiere autorización del usuario
 
 `git push`, despliegues, borrar datos fuera de `data/demo`, reescribir historial, instalar software del sistema con privilegios, usar credenciales reales de IA, descargar modelos grandes (más de 500 MB).

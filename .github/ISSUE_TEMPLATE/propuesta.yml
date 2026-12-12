@@ -1,0 +1,30 @@
+name: Propuesta
+description: Una función nueva o un cambio en una existente.
+labels: ["propuesta"]
+body:
+  - type: textarea
+    id: need
+    attributes:
+      label: Necesidad
+      description: ¿Qué problema de la persona investigadora resuelve?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Propuesta
+      description: Qué harías y cómo encaja con el cartucho `semi_structured_interview`.
+    validations:
+      required: true
+  - type: textarea
+    id: requirements
+    attributes:
+      label: Requisitos afectados
+      description: IDs REQ-xxx de docs/spec.md, o requisitos nuevos que habría que añadir.
+  - type: checkboxes
+    id: limits
+    attributes:
+      label: Límites del proyecto
+      options:
+        - label: La propuesta respeta los límites de CLAUDE.md (sin entrevistas autónomas, sin inferencias sobre personas, sin afirmaciones de validación, solo datos sintéticos).
+          required: true
